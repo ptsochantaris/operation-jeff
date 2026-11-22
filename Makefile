@@ -104,7 +104,7 @@ makedir:
 # minor, sub-minor) and writes 3.02.00 there, so patch it after linking. The NEX
 # loader then refuses to start the game on an older core, rather than letting the
 # DMA misread the new commands' operands as register writes.
-NEX_CORE_VERSION=\003\003\000
+NEX_CORE_VERSION=\003\003\003
 
 OperationJeff: makedir $(OBJECTS)
 	$(CC) $(LDFLAGS) $(OBJECTS) -o $(OBJDIR)/OperationJeff.nex -create-app -subtype=$(SUBTYPE)
