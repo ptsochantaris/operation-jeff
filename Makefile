@@ -42,6 +42,7 @@ OBJECTS = $(addprefix $(OBJDIR)/, \
 	stats.o \
 	music.o \
 	effects.o \
+	effects-telegraph.o \
 	end_of_level.o \
 	hud.o \
 	keyboard.o \

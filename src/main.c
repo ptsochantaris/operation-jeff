@@ -14,6 +14,7 @@ int main(void) {
   // apart, centred on the 320x256 screen.
   print("POWERING UP", 159 - ((4*11) >> 1), 126, HUD_WHITE);
   initStats();
+
   setupInterrupts();
   loadSprites(); // must happen after interrupt setup
 

@@ -19,6 +19,7 @@
 #include "copper.h"
 #include "levelinfo.h"
 #include "effects.h"
+#include "effects-telegraph.h"
 #include "sprites.h"
 #include "hud.h"
 #include "leds.h"
