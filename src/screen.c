@@ -179,6 +179,9 @@ void configLayer2(word writeThroughEnable) __z88dk_fastcall {
 // floodPaletteWithBootColour in graphics-ro.asm reads it too.
 const byte bootColour[] = { COLOR9(7, 4, 0) };
 
+// White for the "POWERING UP" boot message (main.c), in the HUD's white slot.
+static const byte bootTextColour[] = { COLOR9(7, 7, 7) };
+
 void setupScreen(void) __z88dk_fastcall {
   configLayer2(1);
 
@@ -189,10 +192,12 @@ void setupScreen(void) __z88dk_fastcall {
   // Borrow the HUD's orange slot and clear to that instead: it is the same
   // orange the title artwork uses for its background, so the boot gap and the
   // menu share one backdrop and the title only has to bring in its lettering.
-  // Nothing else on the boot path writes the layer 2 palette, and by the time
-  // the title uploads its own the screen has been repainted regardless.
+  // The HUD's white slot gets white for the boot message. Nothing else on the
+  // boot path writes the layer 2 palette, and the menu floods it all with the
+  // boot colour before the title comes in, which hides the message too.
   selectPalette(1); // L2 first palette
   writeColourToIndex(bootColour, HUD_ORANGE);
+  writeColourToIndex(bootTextColour, HUD_WHITE);
   layer2Clear(HUD_ORANGE);
 
   // Set res https://wiki.specnext.dev/Layer_2_Control_Register
