@@ -1,4 +1,4 @@
-INSTALL_PATH=$(shell pwd)/../nextsync12/server/home
+INSTALL_PATH=$(shell pwd)/../nextsync12/server/
 
 CC=zcc
 AS=zcc

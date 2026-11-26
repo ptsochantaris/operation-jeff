@@ -27,6 +27,13 @@ void initStats(void) __z88dk_fastcall {
 
     currentStats.highestLevel = 0;
     fetchData(&currentStats.highestLevel, 1, levelFilename);
+
+    // Write it straight back, creating the file if it is missing. NextOS stalls
+    // for several seconds on the first file write to drive D: in a session, and
+    // the reads above don't set it off, so without this the stall lands on the
+    // first in-game save instead (the end of level 1). Doing it here moves the
+    // stall into the loading phase, and every later save is a plain overwrite.
+    persistData(&currentStats.highestLevel, 1, levelFilename);
 }
 
 void setupGameStats(void) __z88dk_fastcall {

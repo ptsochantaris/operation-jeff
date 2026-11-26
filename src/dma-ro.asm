@@ -61,24 +61,6 @@ DMA_SEND_MAX equ 17         ; the longest table: fontShape
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
 ; Unused - kept for reference
-; PUBLIC _dmaResetStatus
-; _dmaResetStatus:
-;     ld a, $8b ; 1000 1011 - reset status byte
-;     out ($6b), a
-;     RET
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-; Unused - kept for reference
-; PUBLIC _stopDma
-; _stopDma:
-;     ld a, $c3
-;     out ($6b), a  ; 11000011 ; R6 reset dma
-;     ret
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
-; Unused - kept for reference
 ; PUBLIC _dmaWaitForEnd
 ; _dmaWaitForEnd:
 ;     ld a, $bf ; 1011 1011 - ask for DMA controller status byte
