@@ -12,7 +12,7 @@ int main(void) {
   // initStats takes several seconds: NextOS stalls on the first file write of
   // a session (see stats.c), so show that the game hasn't hung. 11 glyphs, 4 px
   // apart, centred on the 320x256 screen.
-  print("POWERING UP", 159 - ((4*11) >> 1), 126, HUD_WHITE);
+  print("POWERING UP", 159 - ((4*11) >> 1), 126, HUD_BLACK);
   initStats();
 
   setupInterrupts();
