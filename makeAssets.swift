@@ -19,7 +19,8 @@ let fm = FileManager.default
 // window - see files.c, which pages 255 in for file I/O):
 //
 //   213      scratch buffers      - SCRATCH_PAGE in src/utility.h (copper image,
-//                                   palette buffer + staging, game over stash)
+//                                   palette buffer + staging, game over stash,
+//                                   save file image)
 //   214-223  screen prefetch      - PREFETCH_BASE_PAGE in src/utility.h
 //
 // The limit is what keeps the packer off them, so it has to move down whenever

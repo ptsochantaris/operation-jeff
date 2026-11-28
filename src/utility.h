@@ -19,9 +19,11 @@
 #define PALETTE_STAGE_OFFSET  0x0A00 // ..0x0DFF  a compressed palette, staged for decompress
                                      //           (makeAssets.swift fails the build past 1K)
 #define ARTWORK_STASH_OFFSET  0x1000 // ..0x12AF  gameover.c
+#define SAVE_IMAGE_OFFSET     0x1400 // ..0x17FF  stats.c; only while creating the save file
 // graphics-ro.asm has its own copy of PALETTE_BUFFER and SCRATCH_PAGE - keep in step
 #define paletteBuffer ((byte *)(SCRATCH_WINDOW + PALETTE_BUFFER_OFFSET))
 #define paletteStage  ((byte *)(SCRATCH_WINDOW + PALETTE_STAGE_OFFSET))
+#define saveImage     ((byte *)(SCRATCH_WINDOW + SAVE_IMAGE_OFFSET))
 
 word random16(void) __preserves_regs(b,c,d,e,iyh,iyl) __z88dk_fastcall;
 void srand16(word seed) __preserves_regs(a,b,c,d,e,h,l,iyh,iyl) __z88dk_fastcall;

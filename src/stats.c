@@ -17,24 +17,45 @@ struct ScoreRecord highScores[] = {
     { "JEFFFFFFFF", 100 }
 };
 
-static char scoresFilename[] = "OperationJeff.scores";
-static char levelFilename[] = "OperationJeff.level";
+// The save file, created in full on the first run so that every later save
+// overwrites space it already has (see createFile in files.c for why). Each block
+// has a 512-byte sector to itself, so saving one shouldn't rewrite the other, with
+// the rest of the sector spare for later additions. Spare bytes are zero, so
+// anything added there must take zero to mean "not set". Use that space rather
+// than growing SAVE_SIZE: existing files would then count as incomplete, and be
+// reset to the defaults.
+#define SAVE_LEVEL_OFFSET  0x000 // 1 byte
+#define SAVE_SCORES_OFFSET 0x200 // the high score table, 150 bytes
+#define SAVE_SIZE          0x400
+
+// Not const: it has to stay readable during OS calls - see files.h
+static char saveFilename[] = "OperationJeff.sav";
+
+static void createSaveFile(void) __z88dk_fastcall {
+    // 44 glyphs, 4 px apart, centred on the 320x256 screen. It stays up until the
+    // menu floods the palette.
+    print("CREATING SAVE DATA, THIS CAN TAKE A WHILE...", 159 - ((4*44) >> 1), 126, HUD_BLACK);
+
+    // Level zero and the default scores. Everything goes in with a single write,
+    // so that an interrupted one should leave a short file, which the next boot
+    // will fill in.
+    byte previousMmu3 = mmu3Borrow(SCRATCH_PAGE);
+    bzero(saveImage, SAVE_SIZE);
+    memcpy(saveImage + SAVE_SCORES_OFFSET, highScores, sizeof(highScores));
+    createFile(saveImage, SAVE_SIZE, saveFilename);
+    mmu3Return(previousMmu3);
+}
 
 void initStats(void) __z88dk_fastcall {
-    int len = sizeof(highScores);
-    fetchData(&highScores, len, scoresFilename);
     setupGameStats();
-
     currentStats.highestLevel = 0;
-    fetchData(&currentStats.highestLevel, 1, levelFilename);
 
-    // Write it straight back, creating the file if it is missing. NextOS stalls
-    // for several seconds on the first file write to drive D: in a session,
-    // even when the file already exists. Neither the reads above nor a
-    // free-space query set it off, so without this the stall lands on the first
-    // in-game save instead (the end of level 1). Doing it here moves the stall
-    // into the loading phase.
-    persistData(&currentStats.highestLevel, 1, levelFilename);
+    if(isFileIncomplete(saveFilename, SAVE_SIZE)) {
+        createSaveFile();
+    } else {
+        transferData(&currentStats.highestLevel, SAVE_LEVEL_OFFSET, 1, saveFilename, ESX_MODE_READ);
+        transferData(highScores, SAVE_SCORES_OFFSET, sizeof(highScores), saveFilename, ESX_MODE_READ);
+    }
 }
 
 void setupGameStats(void) __z88dk_fastcall {
@@ -52,9 +73,8 @@ void newHighScore(byte *name, byte pos) {
     }
     highScores[pos].score = currentStats.score;
     memcpy(highScores[pos].name, name, HIGHSCORE_SLOT_NAME_LEN);
-    
-    word len = sizeof(highScores);
-    persistData(highScores, len, scoresFilename);
+
+    transferData(highScores, SAVE_SCORES_OFFSET, sizeof(highScores), saveFilename, ESX_MODE_WRITE);
 }
 
 void persistHighestLevel(void) __z88dk_fastcall {
@@ -62,7 +82,7 @@ void persistHighestLevel(void) __z88dk_fastcall {
         return;
     }
     currentStats.highestLevel = currentStats.level;
-    persistData(&currentStats.highestLevel, 1, levelFilename);
+    transferData(&currentStats.highestLevel, SAVE_LEVEL_OFFSET, 1, saveFilename, ESX_MODE_WRITE);
 } 
 
 word displayHighScoreTable(word x, word top, byte newPos) {

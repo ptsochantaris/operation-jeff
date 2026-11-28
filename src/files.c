@@ -44,11 +44,35 @@ void esxDosRomSetup(void) __z88dk_fastcall {
     ZXN_WRITE_MMU0(28);
 }
 
-void persistData(void *src, int len, const char *restrict filename) __z88dk_callee {
-    if(len <= 0) return;
+byte isFileIncomplete(const char *restrict filename, word size) __z88dk_callee {
+    byte incomplete = 0;
 
     prepareForEsxCall();
-    byte handle = esx_f_open(filename, ESX_MODE_WRITE | ESX_MODE_OPEN_CREAT_TRUNC);
+    byte handle = esx_f_open(filename, ESX_MODE_READ | ESX_MODE_OPEN_EXIST);
+    if(errno) {
+        // Any other error says nothing about the file, and reporting it as
+        // missing could get a good one overwritten.
+        incomplete = (errno == ESX_ENOENT);
+    } else {
+        struct esx_stat stsx;
+        if(!esx_f_fstat(handle, &stsx)) {
+            incomplete = (stsx.size < size);
+        }
+        esx_f_close(handle);
+    }
+    completedEsxCall();
+
+    return incomplete;
+}
+
+// The first time in a session that NextZXOS has to allocate space for a file, it
+// can stall: 14 to 70 seconds at 28MHz on the two cards measured.
+// Overwriting space a file already has doesn't, hence the split between this and
+// transferData. Truncating (OPEN_CREAT_TRUNC) gives up that space, so it would
+// bring the stall back for every session's first save.
+void createFile(void *src, word len, const char *restrict filename) __z88dk_callee {
+    prepareForEsxCall();
+    byte handle = esx_f_open(filename, ESX_MODE_WRITE | ESX_MODE_OPEN_CREAT);
     if(!errno) {
         esx_f_write(handle, src, len);
         esx_f_close(handle);
@@ -56,21 +80,24 @@ void persistData(void *src, int len, const char *restrict filename) __z88dk_call
     completedEsxCall();
 }
 
-void fetchData(void *dst, int len, const char *restrict filename) __z88dk_callee {
-    if(len <= 0) return;
-
+void transferData(void *data, word offset, word len, const char *restrict filename, byte mode) __z88dk_callee {
     prepareForEsxCall();
-
-    byte handle = esx_f_open(filename, ESX_MODE_READ);
+    byte handle = esx_f_open(filename, mode | ESX_MODE_OPEN_EXIST);
     if(!errno) {
         struct esx_stat stsx;
-        bzero(&stsx, sizeof(stsx));
-        esx_f_fstat(handle, &stsx);
-        if(stsx.size >= len) {
-            esx_f_read(handle, dst, len);
+        // Seeking past the end stops there without an error, so check the size
+        // rather than end up in the wrong place.
+        if(!esx_f_fstat(handle, &stsx) && stsx.size >= offset + len) {
+            esx_f_seek(handle, offset, ESX_SEEK_SET);
+            if(!errno) {
+                if(mode == ESX_MODE_WRITE) {
+                    esx_f_write(handle, data, len);
+                } else {
+                    esx_f_read(handle, data, len);
+                }
+            }
         }
         esx_f_close(handle);
     }
-
     completedEsxCall();
 }
