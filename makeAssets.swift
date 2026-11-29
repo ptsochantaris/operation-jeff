@@ -65,13 +65,42 @@ let FONT_SIDEWAYS_VARIANTS: [(colour: Int, name: String)] = [
 // converts to black, 9th blue bit or not, is a hole showing the copper's fallback
 // colour (NextReg $4A) behind it. Dark backgrounds (levels 3 and 4 are all dark
 // gradients that round to black) would carry the bonus effects right across the
-// screen. Outside the HUD's L - its top rows and left columns, which it draws
-// over and which must stay as they are - such pixels become LEVEL_OPAQUE_BLACK:
-// no opaque colour is truly black, and this is the darkest (L* ~3.4).
+// screen. In the play area, such pixels become LEVEL_OPAQUE_BLACK: no opaque
+// colour is truly black, and this is the darkest (L* ~3.4).
+//
+// Outside it is the HUD's L, the top rows and left columns, which the sprites are
+// clipped to stay out of (gameClipBytes in src/sprites.c). That's always plain,
+// transparent black, whatever the artwork has there, so that stray pixels don't
+// show around the HUD.
 let LEVEL_HUD_ROWS = 16
 let LEVEL_HUD_COLUMNS = 16
 let LEVEL_OPAQUE_BLACK = (r: 1, g: 0, b: 0) // RGB333
 let LEVEL_PALETTE_LIMIT = 245 // HUD_BASE in src/hud.h: the HUD's colours take the entries from there up
+
+// How 24-bit level backgrounds and loading screens are converted. Dithering suits gradients and
+// texture, but its dots stand out on flat surfaces, so levels can have their own
+// settings here. A higher contrast penalty means less dithering and so less grain,
+// but less accurate colours. At 1 there's next to no dithering left, but colours
+// are still matched by how they look. `nearest` doesn't dither at all: each pixel
+// gets the nearest RGB colour, like paletted PNGs do.
+enum ImageConversion {
+    case dither(contrastPenalty: Double)
+    case nearest
+}
+let DEFAULT_CONTRAST_PENALTY = 0.08 // for levels that aren't listed
+let LEVEL_CONVERSIONS: [Character: ImageConversion] = [
+    "B": .dither(contrastPenalty: 0.12), "H": .dither(contrastPenalty: 1),
+    "K": .nearest, "P": .dither(contrastPenalty: 1),
+]
+let LOADING_CONVERSION: ImageConversion = .dither(contrastPenalty: 0.12)
+
+// The NEX loader draws its loading bar over the loading screen in a fixed palette
+// entry (--nex-loadbar in the Makefile), so that entry has to keep its colour
+// whatever the screen's other colours are. Layer 2's transparent colour is still
+// the Next's default at that point, so black is fine there, but this isn't.
+let LOADING_BAR_INDEX = 19
+let LOADING_BAR_COLOUR = (r: 4, g: 5, b: 5) // RGB333
+let LOADING_TRANSPARENT = 0xE3 // RGB332
 
 // Disable stdout buffering so partial prints (terminator: "") appear immediately
 setvbuf(stdout, nil, _IONBF, 0)
@@ -129,7 +158,8 @@ do {
         group.addTask { try convertBanked(from: "\(ORIG)/OperationJeffInfo.png", baseName: "info") }
         group.addTask { try convertBanked(from: "\(ORIG)/OperationJeffGameOver.png", baseName: "gameOver") }
         for letter in LETTERS {
-            group.addTask { try convertBanked(from: "\(ORIG)/OperationJeffLevel\(letter).png", baseName: "level\(letter)", opaquePlayfield: true) }
+            group.addTask { try convertBanked(from: "\(ORIG)/OperationJeffLevel\(letter).png", baseName: "level\(letter)", kind: .level,
+                                                  conversion: LEVEL_CONVERSIONS[letter] ?? .dither(contrastPenalty: DEFAULT_CONTRAST_PENALTY)) }
             group.addTask { try convertBanked(from: "\(ORIG)/OperationJeffLevelComplete\(letter).png", baseName: "levelComplete\(letter)") }
         }
         try await group.waitForAll()
@@ -185,13 +215,13 @@ do {
 
 // ----------------------------------------------------------------------- Top level calls
 
-/// Converts a paletted PNG to banked Next raster files (`<base>_<n>.nxi`) plus a
+/// Converts a PNG (paletted, or 24-bit for levels) to banked Next raster files (`<base>_<n>.nxi`) plus a
 /// `<base>.nxp` palette, matching `gfx2next <in> -pal-min -bitmap-y -bank-8k <out>`.
-/// `opaquePlayfield` is for level screens: see LEVEL_OPAQUE_BLACK.
-private func convertBanked(from pngPath: String, baseName: String, opaquePlayfield: Bool = false) throws {
-    let png = try decodeIndexedPNG(at: pngPath)
-    let image = Gfx2Next.convert(png: png, layout: .bitmapY, opaquePlayfield: opaquePlayfield)
-    if opaquePlayfield, image.colourCount > LEVEL_PALETTE_LIMIT {
+private func convertBanked(from pngPath: String, baseName: String, kind: ImageKind = .other,
+                           conversion: ImageConversion = .nearest) throws {
+    let png = try decodePNG(at: pngPath)
+    let image = Gfx2Next.convert(png: png, layout: .bitmapY, kind: kind, conversion: conversion)
+    if kind == .level, image.colourCount > LEVEL_PALETTE_LIMIT {
         fatalError("\(pngPath) needs \(image.colourCount) colours - the HUD owns palette entries \(LEVEL_PALETTE_LIMIT) and up")
     }
     for (index, bank) in Gfx2Next.banks(image.raster).enumerated() {
@@ -200,11 +230,11 @@ private func convertBanked(from pngPath: String, baseName: String, opaquePlayfie
     try image.paletteBytes.write(to: URL(fileURLWithPath: "\(DST)/\(baseName).nxp"))
 }
 
-/// Converts a paletted PNG to a single raster file with the palette embedded at
-/// the front, matching `gfx2next <in> -pal-min -pal-embed -bitmap <out>`.
+/// Converts the loading screen's PNG (paletted or 24-bit) to a single raster file
+/// with the palette embedded at the front, matching `gfx2next <in> -pal-min -pal-embed -bitmap <out>`.
 private func convertEmbedded(from pngPath: String, to outPath: String) throws {
-    let png = try decodeIndexedPNG(at: pngPath)
-    let image = Gfx2Next.convert(png: png, layout: .row)
+    let png = try decodePNG(at: pngPath)
+    let image = Gfx2Next.convert(png: png, layout: .row, kind: .loadingScreen, conversion: LOADING_CONVERSION)
     var data = Data()
     data.append(image.paletteBytes)
     data.append(image.raster)
@@ -888,6 +918,12 @@ private enum RasterLayout {
     case row     // -bitmap: row-major
 }
 
+private enum ImageKind {
+    case level         // see LEVEL_OPAQUE_BLACK
+    case loadingScreen // see LOADING_BAR_INDEX
+    case other         // paletted PNGs only
+}
+
 private struct NextImage {
     /// 256 entries * 2 bytes, little-endian (512 bytes).
     let paletteBytes: Data
@@ -922,7 +958,7 @@ private enum Gfx2Next {
         return (c8_to_c3(r8) << 6) | (c8_to_c3(g8) << 3) | c8_to_c3(b8)
     }
 
-    private static func rgb333_to_rgb888(_ rgb333: Int) -> Int {
+    fileprivate static func rgb333_to_rgb888(_ rgb333: Int) -> Int {
         let r3 = (rgb333 >> 6) & 7
         let g3 = (rgb333 >> 3) & 7
         let b3 = rgb333 & 7
@@ -957,42 +993,84 @@ private enum Gfx2Next {
 
     /// Reproduces gfx2next's process_palette (DISTANCE + pal-min) and
     /// create_next_palette, plus the pixel-index remap and raster layout.
-    /// With `opaquePlayfield`, pixels outside the HUD's L that would come out as
+    /// For levels, the HUD's L comes out black, and pixels elsewhere that would be
     /// the transparent colour come out as LEVEL_OPAQUE_BLACK instead.
-    static func convert(png: DecodedPNG, layout: RasterLayout, opaquePlayfield: Bool = false) -> NextImage {
-        // Build the full 256-entry palette (unused entries are black), then
-        // convert every colour to its nearest RGB333 representation.
-        var converted = [Int](repeating: 0, count: 256)
-        for i in 0 ..< 256 {
-            let src: Int
-            if i < png.palette.count {
-                let c = png.palette[i]
-                src = rgb888(Int(c.r), Int(c.g), Int(c.b))
-            } else {
-                src = 0
-            }
-            converted[i] = nearestRGB333Color(src)
-        }
-
-        // Each pixel's colour, with the playfield's holes filled if asked.
+    /// `conversion` is only for 24-bit images, which aren't gfx2next's. They're
+    /// dithered (see Dither) or get the nearest colours, like paletted ones.
+    static func convert(png: DecodedPNG, layout: RasterLayout, kind: ImageKind, conversion: ImageConversion) -> NextImage {
         let width = png.width
         let height = png.height
+
+        if png.trueColours != nil, kind == .other {
+            fatalError("Only level backgrounds and the loading screen can be 24-bit PNGs - export the others with a 256-colour palette")
+        }
+        if let trueColours = png.trueColours, case let .dither(contrastPenalty) = conversion {
+            let pixelColours = kind == .level
+                ? Dither.convert(trueColours, width: width, height: height, colours: .level, contrastPenalty: contrastPenalty,
+                                 left: LEVEL_HUD_COLUMNS, top: LEVEL_HUD_ROWS)
+                : Dither.convert(trueColours, width: width, height: height, colours: .loadingScreen, contrastPenalty: contrastPenalty)
+            // Black is always in the palette for paletted levels too
+            return build(pixelColours, colours: pixelColours + [0], width: width, height: height, layout: layout, kind: kind)
+        }
+
+        var converted = [Int]() // the whole palette's colours, even unused ones
+        var pixelColours: [Int]
+        if let trueColours = png.trueColours {
+            var nearest = [Int: Int]()
+            pixelColours = trueColours.map { colour in
+                let match = nearest[colour] ?? nearestRGB333Color(colour)
+                nearest[colour] = match
+                return match
+            }
+        } else {
+            // Build the full 256-entry palette (unused entries are black), then
+            // convert every colour to its nearest RGB333 representation.
+            converted = [Int](repeating: 0, count: 256)
+            for i in 0 ..< 256 {
+                let src: Int
+                if i < png.palette.count {
+                    let c = png.palette[i]
+                    src = rgb888(Int(c.r), Int(c.g), Int(c.b))
+                } else {
+                    src = 0
+                }
+                converted[i] = nearestRGB333Color(src)
+            }
+            pixelColours = png.indices.map { converted[Int($0)] }
+        }
+
+        // For levels, fill the playfield's holes and clear the rest
         let opaqueBlack = rgb333_to_rgb888(LEVEL_OPAQUE_BLACK.r << 6 | LEVEL_OPAQUE_BLACK.g << 3 | LEVEL_OPAQUE_BLACK.b)
-        var pixelColours = png.indices.map { converted[Int($0)] }
-        var filled = 0
-        if opaquePlayfield {
-            for y in LEVEL_HUD_ROWS ..< height {
-                for x in LEVEL_HUD_COLUMNS ..< width where rgb888_to_rgb333(pixelColours[y * width + x]) >> 1 == 0 {
-                    pixelColours[y * width + x] = opaqueBlack
-                    filled += 1
+        if kind == .level {
+            for y in 0 ..< height {
+                for x in 0 ..< width {
+                    let i = y * width + x
+                    if y < LEVEL_HUD_ROWS || x < LEVEL_HUD_COLUMNS {
+                        pixelColours[i] = 0
+                    } else if rgb888_to_rgb333(pixelColours[i]) >> 1 == 0 {
+                        pixelColours[i] = opaqueBlack
+                    }
                 }
             }
         }
 
+        return build(pixelColours, colours: converted + pixelColours + (kind == .level ? [0] : []),
+                     width: width, height: height, layout: layout, kind: kind)
+    }
+
+    /// Makes the palette from `colours`, which has to include every pixel's, and
+    /// the raster from the pixels.
+    private static func build(_ pixelColours: [Int], colours: [Int], width: Int, height: Int, layout: RasterLayout, kind: ImageKind) -> NextImage {
         // Minimise: sort ascending, remove duplicates, pad the tail with 0.
         var minimized = [Int]()
-        for colour in (converted + (filled > 0 ? [opaqueBlack] : [])).sorted() where minimized.last != colour {
+        for colour in colours.sorted() where minimized.last != colour {
             minimized.append(colour)
+        }
+        if kind == .loadingScreen {
+            let bar = rgb333_to_rgb888(LOADING_BAR_COLOUR.r << 6 | LOADING_BAR_COLOUR.g << 3 | LOADING_BAR_COLOUR.b)
+            minimized.removeAll { $0 == bar }
+            minimized += [Int](repeating: 0, count: max(0, LOADING_BAR_INDEX - minimized.count))
+            minimized.insert(bar, at: LOADING_BAR_INDEX)
         }
         guard minimized.count <= 256 else {
             fatalError("\(minimized.count) colours after conversion - more than a palette holds")
@@ -1047,13 +1125,262 @@ private enum Gfx2Next {
     }
 }
 
+// ----------------------------------------------------------------------- Dither
+//
+//  Converts 24-bit level backgrounds and loading screens. The Next only has 8 levels each of red,
+//  green and blue, so the nearest colour is often a visibly different hue, and
+//  smooth areas turn into patches. The images don't come close to filling the
+//  palette, so more entries wouldn't help. Instead, each colour becomes whichever
+//  mix of two Next colours looks closest to it, less a penalty for how different
+//  those two look, which keeps the grain down. A blue noise pattern decides which
+//  of the two each pixel gets, since it has no visible structure.
+//
+//  Colours are compared in OKLab (https://bottosson.github.io/posts/oklab/), and
+//  mixed in linear light, as the eye would.
+//
+
+private enum Dither {
+    /// How much differences in hue and saturation count, compared to lightness
+    static let chromaWeight = 2.0
+    /// Mixes are in eighths, of this many of the nearest colours
+    static let mixSteps = 8
+    static let candidateCount = 14
+
+    typealias Vector = SIMD3<Double>
+
+    private struct Mix {
+        let dark: Int
+        let light: Int
+        let lightShare: Double
+    }
+
+    fileprivate struct NextColour {
+        let rgb888: Int
+        let linear: Vector
+        let lab: Vector
+    }
+
+    /// The colours an image can use: every Next colour but the transparent one, which
+    /// is compared as RGB332. `limit` is how many there's room for in the palette,
+    /// counting black, which is always in it.
+    struct Colours {
+        fileprivate let opaque: [NextColour]
+        fileprivate let darkestLightness: Double
+        fileprivate let limit: Int
+
+        static let level = Colours(transparent: 0, limit: LEVEL_PALETTE_LIMIT) // see LEVEL_OPAQUE_BLACK
+        static let loadingScreen = Colours(transparent: LOADING_TRANSPARENT, limit: 255) // and the loading bar's
+
+        private init(opaque: [NextColour], limit: Int) {
+            self.opaque = opaque
+            self.limit = limit
+            darkestLightness = opaque.map(\.lab.x).min()!
+        }
+
+        private init(transparent: Int, limit: Int) {
+            let opaque = (0 ..< 512).filter { $0 >> 1 != transparent }.map {
+                let rgb = Gfx2Next.rgb333_to_rgb888($0)
+                // The exact level rather than the rounded one, so that greys are neutral
+                let linear = Vector(linearLevel($0 >> 6 & 7), linearLevel($0 >> 3 & 7), linearLevel($0 & 7))
+                return NextColour(rgb888: rgb, linear: linear, lab: weightedLab(linear))
+            }
+            self.init(opaque: opaque, limit: limit)
+        }
+
+        fileprivate func keeping(_ kept: Set<Int>) -> Colours {
+            Colours(opaque: opaque.filter { kept.contains($0.rgb888) }, limit: limit)
+        }
+    }
+
+    fileprivate static func linearLevel(_ level: Int) -> Double {
+        toLinear(Double(level) / 7)
+    }
+
+    private static func toLinear(_ value: Double) -> Double {
+        value <= 0.04045 ? value / 12.92 : pow((value + 0.055) / 1.055, 2.4)
+    }
+
+    /// Linear sRGB to OKLab, with its a and b scaled by chromaWeight
+    fileprivate static func weightedLab(_ c: Vector) -> Vector {
+        let l = cbrt(0.4122214708 * c.x + 0.5363325363 * c.y + 0.0514459929 * c.z)
+        let m = cbrt(0.2119034982 * c.x + 0.6806995451 * c.y + 0.1073969566 * c.z)
+        let s = cbrt(0.0883024619 * c.x + 0.2817188376 * c.y + 0.6299787005 * c.z)
+        return Vector(
+            0.2104542553 * l + 0.7936177850 * m - 0.0040720468 * s,
+            (1.9779984951 * l - 2.4285922050 * m + 0.4505937099 * s) * chromaWeight,
+            (0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s) * chromaWeight
+        )
+    }
+
+    private static func squaredDistance(_ a: Vector, _ b: Vector) -> Double {
+        let d = a - b
+        return (d * d).sum()
+    }
+
+    private static func bestMix(for packed: Int, from colours: Colours, contrastPenalty: Double) -> Mix {
+        let target = weightedLab(Vector(
+            toLinear(Double(packed >> 16 & 0xff) / 255),
+            toLinear(Double(packed >> 8 & 0xff) / 255),
+            toLinear(Double(packed & 0xff) / 255)
+        ))
+        // Ties go to the first, so that the output never varies between runs
+        let nearest = colours.opaque.enumerated()
+            .map { (index: $0.offset, distance: squaredDistance($0.element.lab, target)) }
+            .sorted { ($0.distance, $0.index) < ($1.distance, $1.index) }
+            .prefix(candidateCount)
+        let candidates = nearest.map { colours.opaque[$0.index] }
+
+        var best = Mix(dark: candidates[0].rgb888, light: candidates[0].rgb888, lightShare: 0)
+        // Nothing opaque is this dark, so a mix could only cancel out the hue, by
+        // speckling what should be solid black with something lighter
+        if target.x < colours.darkestLightness {
+            return best
+        }
+
+        var bestCost = nearest[0].distance
+        for i in 0 ..< candidates.count {
+            for j in i + 1 ..< candidates.count {
+                // Always dark to light, so that neighbouring mixes' patterns line up
+                let (dark, light) = candidates[i].lab.x <= candidates[j].lab.x
+                    ? (candidates[i], candidates[j]) : (candidates[j], candidates[i])
+                let contrast = squaredDistance(dark.lab, light.lab)
+                for step in 1 ..< mixSteps {
+                    let share = Double(step) / Double(mixSteps)
+                    let mixed = weightedLab(dark.linear * (1 - share) + light.linear * share)
+                    // Even mixes are the grainiest
+                    let cost = squaredDistance(mixed, target) + contrastPenalty * contrast * 4 * share * (1 - share)
+                    if cost < bestCost {
+                        bestCost = cost
+                        best = Mix(dark: dark.rgb888, light: light.rgb888, lightShare: share)
+                    }
+                }
+            }
+        }
+        return best
+    }
+
+    /// Returns each pixel's colour. Anything left of `left` or above `top` is black.
+    /// If that takes more colours than the palette has room for, it's done again
+    /// with only the most used ones, so that the mixes make the best of those.
+    static func convert(_ pixels: [Int], width: Int, height: Int, colours: Colours, contrastPenalty: Double,
+                        left: Int = 0, top: Int = 0) -> [Int] {
+        let result = dither(pixels, width: width, height: height, colours: colours, contrastPenalty: contrastPenalty, left: left, top: top)
+        var uses = [Int: Int]()
+        for colour in result where colour != 0 {
+            uses[colour, default: 0] += 1
+        }
+        guard uses.count > colours.limit - 1 else {
+            return result
+        }
+        let mostUsed = uses.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.prefix(colours.limit - 1).map(\.key)
+        return dither(pixels, width: width, height: height, colours: colours.keeping(Set(mostUsed + [0])),
+                      contrastPenalty: contrastPenalty, left: left, top: top)
+    }
+
+    private static func dither(_ pixels: [Int], width: Int, height: Int, colours: Colours, contrastPenalty: Double,
+                               left: Int, top: Int) -> [Int] {
+        var mixes = [Int: Mix]()
+        var result = [Int](repeating: 0, count: pixels.count)
+        for y in top ..< height {
+            for x in left ..< width {
+                let i = y * width + x
+                let colour = pixels[i]
+                let mix = mixes[colour] ?? bestMix(for: colour, from: colours, contrastPenalty: contrastPenalty)
+                mixes[colour] = mix
+                let threshold = blueNoise[(y % noiseSize) * noiseSize + x % noiseSize]
+                result[i] = threshold < mix.lightShare ? mix.light : mix.dark
+            }
+        }
+        return result
+    }
+
+    // MARK: Blue noise
+
+    static let noiseSize = 64
+
+    /// A tiling threshold map (0-1) from Ulichney's void-and-cluster method. Points
+    /// are added or removed one at a time, always in the biggest gap or the
+    /// tightest cluster, and the order they go in is the map.
+    private static let blueNoise: [Double] = {
+        let n = noiseSize
+        let count = n * n
+        let sigma = 1.5
+        let kernel: [Double] = (0 ..< count).map {
+            let x = min($0 % n, n - $0 % n)
+            let y = min($0 / n, n - $0 / n)
+            return exp(-Double(x * x + y * y) / (2 * sigma * sigma))
+        }
+
+        var on = [Bool](repeating: false, count: count)
+        var energy = [Double](repeating: 0, count: count)
+        func set(_ point: Int, _ value: Bool) {
+            on[point] = value
+            let sign = value ? 1.0 : -1.0
+            let px = point % n
+            let py = point / n
+            for y in 0 ..< n {
+                let row = ((y - py + n) % n) * n
+                for x in 0 ..< n {
+                    energy[y * n + x] += sign * kernel[row + (x - px + n) % n]
+                }
+            }
+        }
+        func tightestCluster() -> Int {
+            (0 ..< count).filter { on[$0] }.max { energy[$0] < energy[$1] }!
+        }
+        func biggestGap() -> Int {
+            (0 ..< count).filter { !on[$0] }.min { energy[$0] < energy[$1] }!
+        }
+
+        // Start with a tenth of the points, from a fixed seed so that every run
+        // gives the same output, and even them out
+        var seed: UInt32 = 12345
+        let initial = count / 10
+        var placed = 0
+        while placed < initial {
+            seed = seed &* 1664525 &+ 1013904223
+            let point = Int(seed >> 16) % count
+            if !on[point] {
+                set(point, true)
+                placed += 1
+            }
+        }
+        for _ in 0 ..< count {
+            let from = tightestCluster()
+            set(from, false)
+            let to = biggestGap()
+            set(to, true)
+            if from == to { break }
+        }
+
+        var rank = [Int](repeating: 0, count: count)
+        let startingOn = on
+        let startingEnergy = energy
+        for r in stride(from: initial - 1, through: 0, by: -1) {
+            let point = tightestCluster()
+            rank[point] = r
+            set(point, false)
+        }
+        on = startingOn
+        energy = startingEnergy
+        for r in initial ..< count {
+            let point = biggestGap()
+            rank[point] = r
+            set(point, true)
+        }
+        return rank.map { (Double($0) + 0.5) / Double(count) }
+    }()
+}
+
 // ----------------------------------------------------------------------- PNGDecoder
 //
 //  Minimal PNG decoder for 8-bit paletted (colour type 3) images, which is
-//  the only format gfx2next accepts. Parses IHDR/PLTE/IDAT, inflates the
-//  image data with the system Compression framework and reverses the PNG
-//  scanline filters. Returns the raw palette indices and the palette table,
-//  exactly as gfx2next obtains them from LodePNG.
+//  the only format gfx2next accepts, and 24-bit ones (2, or 6 with alpha,
+//  which is ignored). Parses IHDR/PLTE/IDAT, inflates the image data with the
+//  system Compression framework and reverses the PNG scanline filters. For
+//  paletted images, returns the raw palette indices and the palette table,
+//  exactly as gfx2next obtains them from LodePNG. Colour profiles are ignored,
+//  so images have to be sRGB.
 //
 
 private struct DecodedPNG {
@@ -1063,6 +1390,9 @@ private struct DecodedPNG {
     let indices: [UInt8]
     /// Palette entries from the PLTE chunk, in file order (RGB).
     let palette: [(r: UInt8, g: UInt8, b: UInt8)]
+    /// For 24-bit images only, and then instead of the above: one packed RGB
+    /// colour per pixel, row-major.
+    let trueColours: [Int]?
 }
 
 private enum PNGDecodeError: Error {
@@ -1072,12 +1402,12 @@ private enum PNGDecodeError: Error {
     case inflateFailed
 }
 
-private func decodeIndexedPNG(at path: String) throws -> DecodedPNG {
+private func decodePNG(at path: String) throws -> DecodedPNG {
     let data = try Data(contentsOf: URL(fileURLWithPath: path))
-    return try decodeIndexedPNG(data)
+    return try decodePNG(data)
 }
 
-private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
+private func decodePNG(_ data: Data) throws -> DecodedPNG {
     let bytes = [UInt8](data)
     let signature: [UInt8] = [137, 80, 78, 71, 13, 10, 26, 10]
     guard bytes.count > 8, Array(bytes[0 ..< 8]) == signature else {
@@ -1090,6 +1420,7 @@ private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
 
     var width = 0
     var height = 0
+    var channels = 1
     var palette = [(r: UInt8, g: UInt8, b: UInt8)]()
     var idat = [UInt8]()
 
@@ -1109,9 +1440,10 @@ private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
             let bitDepth = bytes[dataStart + 8]
             let colorType = bytes[dataStart + 9]
             let interlace = bytes[dataStart + 12]
-            guard bitDepth == 8, colorType == 3 else {
-                throw PNGDecodeError.unsupportedFormat("Must be an 8-bit paletted image (bitDepth=\(bitDepth), colorType=\(colorType))")
+            guard bitDepth == 8, let count = [3: 1, 2: 3, 6: 4][colorType] else {
+                throw PNGDecodeError.unsupportedFormat("Must be an 8-bit paletted or 24-bit image (bitDepth=\(bitDepth), colorType=\(colorType))")
             }
+            channels = count
             guard interlace == 0 else {
                 throw PNGDecodeError.unsupportedFormat("Interlaced PNGs are not supported")
             }
@@ -1141,7 +1473,8 @@ private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
     guard idat.count > 6 else { throw PNGDecodeError.inflateFailed }
     let deflate = Array(idat[2 ..< idat.count - 4])
 
-    let stride = width + 1 // one filter-type byte per scanline + width pixels
+    let rowBytes = width * channels
+    let stride = rowBytes + 1 // one filter-type byte per scanline + the pixels
     let rawSize = stride * height
     var raw = [UInt8](repeating: 0, count: rawSize)
     let produced = deflate.withUnsafeBufferPointer { src -> Int in
@@ -1152,17 +1485,17 @@ private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
     guard produced == rawSize else { throw PNGDecodeError.inflateFailed }
 
     // Reverse the per-scanline filters (bpp == 1 for 8-bit indexed).
-    var indices = [UInt8](repeating: 0, count: width * height)
-    let bpp = 1
+    var samples = [UInt8](repeating: 0, count: rowBytes * height)
+    let bpp = channels
     for y in 0 ..< height {
         let filterType = raw[y * stride]
         let rowIn = y * stride + 1
-        let rowOut = y * width
-        for x in 0 ..< width {
+        let rowOut = y * rowBytes
+        for x in 0 ..< rowBytes {
             let value = Int(raw[rowIn + x])
-            let a = x >= bpp ? Int(indices[rowOut + x - bpp]) : 0          // left
-            let b = y > 0 ? Int(indices[rowOut - width + x]) : 0           // up
-            let c = (y > 0 && x >= bpp) ? Int(indices[rowOut - width + x - bpp]) : 0 // up-left
+            let a = x >= bpp ? Int(samples[rowOut + x - bpp]) : 0          // left
+            let b = y > 0 ? Int(samples[rowOut - rowBytes + x]) : 0           // up
+            let c = (y > 0 && x >= bpp) ? Int(samples[rowOut - rowBytes + x - bpp]) : 0 // up-left
             let recon: Int
             switch filterType {
             case 0: recon = value
@@ -1172,11 +1505,17 @@ private func decodeIndexedPNG(_ data: Data) throws -> DecodedPNG {
             case 4: recon = value + paeth(a, b, c)
             default: throw PNGDecodeError.unsupportedFormat("Unknown filter type \(filterType)")
             }
-            indices[rowOut + x] = UInt8(truncatingIfNeeded: recon)
+            samples[rowOut + x] = UInt8(truncatingIfNeeded: recon)
         }
     }
 
-    return DecodedPNG(width: width, height: height, indices: indices, palette: palette)
+    guard channels > 1 else {
+        return DecodedPNG(width: width, height: height, indices: samples, palette: palette, trueColours: nil)
+    }
+    let trueColours = Swift.stride(from: 0, to: samples.count, by: channels).map {
+        Int(samples[$0]) << 16 | Int(samples[$0 + 1]) << 8 | Int(samples[$0 + 2])
+    }
+    return DecodedPNG(width: width, height: height, indices: [], palette: [], trueColours: trueColours)
 }
 
 private func paeth(_ a: Int, _ b: Int, _ c: Int) -> Int {

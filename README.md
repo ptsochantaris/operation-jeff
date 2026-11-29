@@ -47,6 +47,7 @@ The game packs all its resources into a single NEX file. Almost all data, except
 - The resources are converted to native Next formats from the files in `resources_original` via the `makeAssets.swift` script. This script performs these steps:
 
 - Level backgrounds are converted from PNG to native Next using the `gfx2next` utility.
+- Level backgrounds and the loading screen can also be 24-bit sRGB PNGs, which are dithered to the Next's 512 colours. Levels where that doesn't look good, such as those with flat surfaces, can have their own settings in `LEVEL_CONVERSIONS`. Those with a 256-colour palette are converted as they are, with each colour becoming the nearest Next one. Every other image needs a 256-colour palette.
 - Generated images and palettes are compressed using the `zx0` utility.
 - Digital audio is copied through.
 - Level heightmaps are converted from PNG to *.hm files (which are just a raster of 8-bit brightness values).
