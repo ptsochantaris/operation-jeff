@@ -4,8 +4,19 @@
 #include "types.h"
 #include <arch/zxn/esxdos.h>
 
-// Music, streamed from files on the SD card: raw 8-bit unsigned mono at about
-// 16055Hz, made by tools/music/convert.sh. stream-rw.asm explains how it works.
+// Music, streamed from files on the SD card. stream-rw.asm explains how it works.
+//
+// The files are raw 8-bit unsigned mono PCM, with no header. They play at 16055Hz
+// (28MHz / 16 / 109), so anything else will be a little off: 16000Hz plays 0.34%
+// fast. A partial sector (512 bytes) at the end is ignored.
+//
+// They have to end with at least 0.7 seconds of silence. When a track loops, the OS
+// call that reopens it holds up the audio, and that happens when the last sector
+// has been *read*. What's being heard then is up to the 9472 bytes of the buffers
+// (an 8K FIFO and a 1.25K ring) further back.
+//
+// The level music plays on half as many DACs as the rest, as the samples need the
+// others, which makes it 6dB quieter.
 //
 // The card can't do anything else while a stream is open, so transferData stops
 // the music before it touches a file. Call playMusic afterwards to carry on.

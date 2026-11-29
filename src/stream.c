@@ -139,7 +139,7 @@ static byte openStreamAt(word sector) __z88dk_fastcall {
 // file's next fragment, or back to its start. Returns 0 if that failed.
 //
 // Interrupts are off in the OS calls, which holds up the audio. At the end of the
-// track that happens in the silence convert.sh adds there, which is longer than
+// track that happens in the silence every file ends with, which is longer than
 // the buffers are. Between fragments it happens mid-tune.
 byte streamAdvance(void) __z88dk_fastcall {
 #if MUSIC_DEBUG

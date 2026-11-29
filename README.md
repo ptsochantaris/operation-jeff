@@ -58,7 +58,8 @@ The game packs all its resources into a single NEX file. Almost all data, except
 
 The music is streamed from the SD card while the game runs, as 8-bit mono PCM at about 16KHz. Each track is a separate file, in a `music` folder next to the NEX. The game still works without them, just without music.
 
-- The converted tracks are in the `music` folder. `tools/music/convert.sh` makes them from the originals, which aren't in this repository, using `ffmpeg`.
+- The tracks are in the `music` folder, and are used exactly as they are. They can be exported from Audacity as "Other uncompressed files", with a "RAW (header-less)" header, "Unsigned 8-bit PCM" encoding, in mono, and at 16000Hz. The game plays them at 16055Hz, the closest it can get, which is 0.34% fast.
+- Each track needs at least 0.7 seconds of silence at the end, to hide the pause while it's reopened to loop, and has to be under 34 minutes.
 - `make all` puts the whole game in `dist/OperationJeff`, ready to copy to the SD card: the NEX, with the tracks in a `music` folder next to it.
 - `make install` copies that folder to where NextSync can send it from, skipping any tracks that haven't changed.
 - If a track doesn't play but its file is there, it may be too fragmented: run `.defrag` on it.

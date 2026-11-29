@@ -98,8 +98,8 @@ $(OBJDIR)/%.o: $(SRC)/%.asm
 $(OBJDIR)/assets.o: $(wildcard resources/*)
 
 # The finished game: a folder with the NEX in it, and the music it streams in a
-# "music" subfolder, which is where src/stream.c looks for it. The music is made
-# by tools/music/convert.sh.
+# "music" subfolder, which is where src/stream.c looks for it. src/stream.h says
+# what format it has to be in.
 PACKAGE=dist/OperationJeff
 MUSIC=$(wildcard music/*.pcm)
 
