@@ -55,17 +55,21 @@ convert() {
     -af "volume=$((PEAK + $6 - peak))dB,${limiter}afade=t=in:d=0.005,afade=t=out:st=$fade:d=$5,aresample=osf=u8" \
     -c:a pcm_u8 -f u8 "$WORK/pcm"
 
-  # Silence ($80), then enough more to fill the last sector
+  # Silence ($80), then enough more to fill the last sector. In a UTF-8 locale, tr
+  # can write \200 as two bytes, so this sets the locale.
   local size=$(stat -f %z "$WORK/pcm")
   local padding=$((SILENCE + (512 - (size + SILENCE) % 512) % 512))
-  head -c $padding /dev/zero | tr '\0' '\200' >> "$WORK/pcm"
+  head -c $padding /dev/zero | LC_ALL=C tr '\0' '\200' >> "$WORK/pcm"
 
   # Leave an identical file alone, so that it isn't synced again
   cmp -s "$WORK/pcm" "$out" || mv "$WORK/pcm" "$out"
   echo "$out: $(($(stat -f %z "$out") / 512)) sectors"
 }
 
-convert "$ALBUM/07 The Field Rises.mp3" OperationJeffMenu     0   143.3 1.5 1.5
+# Ends on the burst of radio static after the music stops dead, like the game over
+# music does. In the original, speech starts at 137.48, which sounds out of place in
+# the menu, so this stops in the 20ms gap just before it.
+convert "$ALBUM/07 The Field Rises.mp3" OperationJeffMenu     0   137.47 0.01 1.5
 convert "$ALBUM/17 Datasex.mp3"         OperationJeffLevelEnd 0.4 174   2   0
 convert "$ALBUM/22 Orange Dust.mp3"     OperationJeffGameOver 0   240.2 0.4 0
 
