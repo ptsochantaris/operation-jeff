@@ -1,4 +1,4 @@
-INSTALL_PATH=$(shell pwd)/../nextsync12/server/
+INSTALL_PATH=$(shell pwd)/../nextsync12/server/OperationJeff
 
 CC=zcc
 AS=zcc
@@ -40,13 +40,15 @@ OBJECTS = $(addprefix $(OBJDIR)/, \
 	bomb.o \
 	stars.o \
 	stats.o \
-	music.o \
 	effects.o \
 	effects-telegraph.o \
 	end_of_level.o \
 	hud.o \
 	keyboard.o \
 	files.o \
+	stream.o \
+	stream-ro.o \
+	stream-rw.o \
 	sprites.o \
 	copper.o \
 	leds.o \
@@ -95,6 +97,14 @@ $(OBJDIR)/%.o: $(SRC)/%.asm
 # assets.asm BINARY-includes the converted resources
 $(OBJDIR)/assets.o: $(wildcard resources/*)
 
+# The finished game: a folder with the NEX in it, and the music it streams in a
+# "music" subfolder, which is where src/stream.c looks for it. The music is made
+# by tools/music/convert.sh.
+PACKAGE=dist/OperationJeff
+MUSIC=$(wildcard music/*.pcm)
+
+.PHONY: all makedir OperationJeff install clean
+
 all: OperationJeff
 
 makedir:
@@ -110,9 +120,18 @@ NEX_CORE_VERSION=\003\003\003
 OperationJeff: makedir $(OBJECTS)
 	$(CC) $(LDFLAGS) $(OBJECTS) -o $(OBJDIR)/OperationJeff.nex -create-app -subtype=$(SUBTYPE)
 	printf '$(NEX_CORE_VERSION)' | dd of=$(OBJDIR)/OperationJeff.nex bs=1 seek=135 conv=notrunc 2>/dev/null
+	mkdir -p $(PACKAGE)/music
+	cp $(OBJDIR)/OperationJeff.nex $(PACKAGE)/
+	$(if $(MUSIC),cp -p $(MUSIC) $(PACKAGE)/music/)
 
+# Puts the same folder where NextSync will send it from. Only copy the music that
+# changed: a newer timestamp makes NextSync send the whole file again.
 install: all
-	cp $(OBJDIR)/OperationJeff.nex $(INSTALL_PATH)
+	mkdir -p $(INSTALL_PATH)/music
+	cp $(PACKAGE)/OperationJeff.nex $(INSTALL_PATH)/
+	@for f in $(MUSIC); do \
+		cmp -s $$f $(INSTALL_PATH)/$$f || cp -v $$f $(INSTALL_PATH)/$$f || exit 1; \
+	done
 
 clean:
 	rm build/*

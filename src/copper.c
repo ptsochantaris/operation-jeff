@@ -209,31 +209,19 @@ static void rampPalette(byte *dst, byte count, byte from, byte to) __z88dk_calle
     }
 }
 
-// Every table the two kernels index by page lives in one block, carved up at
-// runtime. They each have to start on a page boundary so the kernel can reach them
-// with `ld l,index` (or `ld c,index`) against a fixed high byte, and z80asm's ALIGN
-// is no help: it aligns within the module's own section frame, not the linked
-// address, so a probe placed with ALIGN 256 in bss_compiler still lands mid-page.
-// Over-allocating by 255 and aligning at runtime is reliable instead - and sharing
-// one block means paying that slack once rather than per table.
-//
-//   page P+0  plasma sine copy   (256)
-//   page P+1  fire colour ramp   (256)
-//   page P+2  plasma palette     (64, remainder unused)
-#define COPPER_TABLE_BYTES (256 + 256 + PLASMA_PAL_SIZE + 255)
-static byte copperTables[COPPER_TABLE_BYTES];
-static byte *plasmaSine;    // page P+0
-static byte *fireColour;    // page P+1
-static byte *plasmaPalette; // page P+2
+// Every table the two kernels index by page. They each have to start on a page
+// boundary so the kernel can reach them with `ld l,index` (or `ld c,index`) against
+// a fixed high byte, and the plasma's palette has to be two pages after its sine
+// table. They're at fixed addresses in the scratch page, next to copperImage, so
+// like it they need SCRATCH_PAGE borrowed to build or use. (z80asm's ALIGN couldn't
+// promise page boundaries in the main bank: it aligns within the module's own
+// section frame, not the linked address.)
+#define copperTables  ((byte *)(SCRATCH_WINDOW + COPPER_TABLES_OFFSET))
+#define plasmaSine    (copperTables)       // 256 bytes
+#define fireColour    (copperTables + 256) // 256 bytes
+#define plasmaPalette (copperTables + 512) // PLASMA_PAL_SIZE bytes
 
 void plasmaFill(byte *dst, byte *sine, word indices) __z88dk_callee __smallc;
-
-// Idempotent; called from whichever effect starts first.
-static void alignCopperTables(void) __z88dk_fastcall {
-    plasmaSine    = (byte *)(((word)copperTables + 255) & 0xFF00);
-    fireColour    = plasmaSine + 256;
-    plasmaPalette = plasmaSine + 512;
-}
 
 // Build the 64-entry cloud palette by interpolating low -> mid over the first
 // `split` entries and mid -> high over the rest. Anchors are 8-bit RRRGGGBB; pass
@@ -314,8 +302,7 @@ static byte plasmaTimeB = 0;
 
 // Seed the RAM-side sine copy the kernel indexes. Called when the cloud effect
 // starts, not per frame.
-static void alignPlasmaTables(void) __z88dk_fastcall {
-    alignCopperTables();
+static void buildPlasmaSine(void) __z88dk_fastcall {
     for (word i = 0; i < 256; ++i) {
         plasmaSine[i] = sineTab[i];
     }
@@ -404,8 +391,6 @@ static byte fireBuf[FIRE_BANDS];
 void fireFill(byte *dst, byte *colour, byte *buf) __z88dk_callee __smallc;
 
 static void buildFirePalette(void) __z88dk_fastcall {
-    alignCopperTables();
-
     // Black -> red -> orange -> yellow -> white (RRRGGGBB). Tunable.
     byte *d = fireColour;
     for (byte i = 0; i < PLASMA_PAL_SIZE; ++i) {
@@ -488,7 +473,9 @@ void copperEffectCloud(byte low, byte mid, byte high, byte split, byte level) __
         // the palette and let the next frame pick it up - no stop and no rebuild,
         // so the window holds its place and the swap costs no re-prime either.
         fxLow = low; fxMid = mid; fxHigh = high; fxSplit = split;
+        byte previousMmu3 = mmu3Borrow(SCRATCH_PAGE);
         buildPlasmaPalette(low, mid, high, split);
+        mmu3Return(previousMmu3);
         return;
     }
 
@@ -501,9 +488,9 @@ void copperEffectCloud(byte low, byte mid, byte high, byte split, byte level) __
     cloudClosing = 0;
     copperStop();
     ZXN_NEXTREG(0x64, VERTICAL_OFFSET);
-    alignPlasmaTables();
-    buildPlasmaPalette(low, mid, high, split);
     byte previousMmu3 = mmu3Borrow(SCRATCH_PAGE);
+    buildPlasmaSine();
+    buildPlasmaPalette(low, mid, high, split);
     buildPlasmaSkeleton();
     copperPlasmaUpdate(); // fill colours, upload, start the copper
     mmu3Return(previousMmu3);
@@ -520,8 +507,8 @@ void copperEffectFire(void) __z88dk_fastcall {
                            // over screen's background is transparent, and whatever
                            // sits in 0x4A is exactly what shows through it
     selectPalette(1); // copper MOVEs target the layer 2 palette (border colour slot)
-    buildFirePalette();
     byte previousMmu3 = mmu3Borrow(SCRATCH_PAGE);
+    buildFirePalette();
     buildFireSkeleton();
     copperFireUpdate();
     mmu3Return(previousMmu3);

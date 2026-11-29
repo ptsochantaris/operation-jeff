@@ -75,11 +75,12 @@ void gameOverLoop(void) __z88dk_fastcall {
   resetBonuses();
   menuMode();
   status(NULL);
+  stopMusic(); // no fade: the crash covers it
   stopAudioTimer();
   ayStopAllSound();
   gameOverEffect();
-  effectGameOverDrone(); // swells up on chips 1 and 2 as the crash on chip 0 decays
   persistHighestLevel();
+  restartMusic(&gameOverMusic); // after the save, which would stop it
   loadGameOverScreen();
   applyHudPalette();
 
@@ -142,7 +143,6 @@ void gameOverLoop(void) __z88dk_fastcall {
   while(1) {
     waitOne();
     copperEffectUpdate();
-    effectGameOverDroneUpdate();
 
     for(byte i=0; i<8; ++i) {
       borderEffectUpdate();
@@ -180,6 +180,7 @@ void gameOverLoop(void) __z88dk_fastcall {
       // Name is in: stop editing, but stay on the table until the player
       // chooses to leave. Clicks made while typing don't count as that.
       newHighScore(hiScoreBuf, highScoreSlot);
+      playMusic(&gameOverMusic); // saving stops it, so carry on from there
 
       // Take the prompt and the box away, leaving the row as plain text like
       // the others, only still in white.

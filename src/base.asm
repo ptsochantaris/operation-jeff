@@ -9,13 +9,13 @@ ORG 0
 ; anywhere else: it may link ahead of this file, push the table off 0x0000, and
 ; the game will hang on the first interrupt (vectors read from garbage).
 
-GLOBAL ctcAudioHandler, inputHandler
+GLOBAL ctcAudioHandler, musicHandler, inputHandler
 
     DW im2Ignore       ; 0  line
     DW im2Ignore       ; 1  UART0 Rx
     DW im2Ignore       ; 2  UART1 Rx
     DW ctcAudioHandler ; 3  CTC channel 0 (audio)
-    DW im2Ignore       ; 4  CTC channel 1
+    DW musicHandler    ; 4  CTC channel 1 (music)
     DW im2Ignore       ; 5  CTC channel 2
     DW im2Ignore       ; 6  CTC channel 3
     DW im2Ignore       ; 7  CTC channel 4

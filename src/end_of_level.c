@@ -1,30 +1,10 @@
 #include "base.h"
-#include "music.h"
-
-// Written as E0, A0 and B0 originally, but those table entries (10619, 7955 and
-// 7086) all overflow the 12 bit period register and reached the AY as the masked
-// values below - which is the chord that has always played. Spelled out as raw
-// periods so it stops reading as an E minor triad that it never was.
-static const word endOfLevelPitch[] = {2427, 3859, 2990}; // 45.07, 28.34, 36.58 Hz
-static const byte endOfLevelEnvelopeType[] = {10, 14, 10};
-static const word endOfLevelEnvelopeLength[] = {0x1FFF, 0x0FFF, 0x0FFF};
-
-static void endOfLeveDrone(void) __z88dk_fastcall {
-  for(byte chip=0; chip != 3; ++chip) {
-    ayChipSelect(chip);
-    aySetEnvelope(endOfLevelEnvelopeType[chip], endOfLevelEnvelopeLength[chip]);
-    aySetPitch(1, endOfLevelPitch[chip]);
-    aySetAmplitude(1, 0x10);
-    aySetMixer(1, 1, 0);
-  }
-  effectTelegraphStart(); // silent until typeFrames starts ticking it
-}
 
 #define center 160
 
 // The stats type in a character at a time while the telegraph keys, about
 // 12-13 seconds for a typical level. A click shows the rest at once.
-#define TYPE_LEAD_IN 50      // frames of drone alone before the first character
+#define TYPE_LEAD_IN 50      // frames of music alone before the first character
 #define TYPE_CHAR_FRAMES 5   // frames per character: 5-8
 #define TYPE_CHAR_JITTER 3   // mask for the random extra, so one less than a power of two
 #define TYPE_LINE_FRAMES 12  // extra pause at the start of each line
@@ -126,6 +106,7 @@ static void displayStats(word top, word x, byte oldLevel, word color, byte twoCo
 }
 
 static void endOfLevelSequence(const struct LevelInfo *levelInfo) __z88dk_fastcall {
+  fadeOutMusic();
   stopAudioTimer();
   effectSting();
   status("CLEAR");
@@ -141,6 +122,7 @@ static void endOfLevelSequence(const struct LevelInfo *levelInfo) __z88dk_fastca
   resetAllBombs();
   jeffKillAll(1);
 
+  stopMusic(); // long since faded out
   persistHighestLevel();
   menuMode();
 
@@ -150,7 +132,11 @@ static void endOfLevelSequence(const struct LevelInfo *levelInfo) __z88dk_fastca
   bombsRestoreFromFlash();
 
   loadScreen(&(levelInfo->endOfLevel.screens));
-  endOfLeveDrone();
+  // The last effects' envelopes may still be going, and the telegraph shares
+  // their chip. This has to come first, as it also undoes the telegraph's mono.
+  ayStopAllSound();
+  effectTelegraphStart(); // silent until typeFrames starts ticking it
+  restartMusic(&endOfLevelMusic); // after the save, which would stop it
   status(NULL);
 
   fadePaletteUp(&(levelInfo->endOfLevel.palette), 1);
@@ -163,7 +149,7 @@ void endOfLeveLoop(byte oldLevel) __z88dk_fastcall {
   // decompress the next level's screen before the stats start typing, so the
   // upcoming loadScreen becomes a DMA blit instead of a ~5-12 frame stall, and
   // the typing never waits on it. Safe here: the sting sample has finished
-  // (waited on above) and only the AY drone is playing, so MMU1/MMU2 are ours.
+  // (waited on above) and the music doesn't use them, so MMU1/MMU2 are ours.
   // currentStats.level was already advanced by statsProgressLevel() before
   // endOfLeveLoop was called.
   prefetchScreen(levelInfo[currentStats.level].level.screens);
@@ -184,5 +170,5 @@ void endOfLeveLoop(byte oldLevel) __z88dk_fastcall {
 
   effectTelegraphFinish();
   waitForClick();
-  effectTelegraphStop(); // the drone carries on alone into the fade out
+  effectTelegraphStop(); // the music carries on alone, and nextLevel fades it out
 }

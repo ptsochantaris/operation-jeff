@@ -72,7 +72,7 @@ ctcEndHi:
     ld (ctcPtr+1), hl
     jr ctcSampleDone
 .ctcSampleEnd:
-    nextreg 0xC5, 0        ; one-shot done: stop the CTC interrupt
+    nextreg 0xC5, 2        ; one-shot done: stop the CTC interrupt (but not the music's)
     xor a
     ld (_sampleActive), a
     jr ctcSampleDone

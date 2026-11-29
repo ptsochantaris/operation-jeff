@@ -55,12 +55,9 @@ static void setupTitle(void) __z88dk_fastcall {
   }
 
   ayStopAllSound();
-  effectMenuLoop();
 }
 
 static void setupInfo(void) __z88dk_fastcall {
-  stopAudioTimer();
-  ayStopAllSound();
   ulaAttributeClear();
   loadInfoScreen();
   menuInfoMode = 1;
@@ -80,6 +77,7 @@ byte menuLoop(void) __z88dk_fastcall {
   menuMode();
   status(NULL);
   setupTitle();
+  restartMusic(&menuMusic); // carries on through the info screen
 
   byte loopCount = 0;
 
@@ -99,16 +97,17 @@ byte menuLoop(void) __z88dk_fastcall {
         setupTitle();
 
       } else {
-        stopAudioTimer();
-        return 0;
+        return 0; // nextLevel fades the music out
       }
     }
 
     if(!menuInfoMode) {
-      effectMenuDroneUpdate();
       if(++loopCount == 6) {
         cycleGrayPalette();
         loopCount = 0;
+#if MUSIC_DEBUG
+        showMusicDebug();
+#endif
       }
     }
 
@@ -128,7 +127,6 @@ byte menuLoop(void) __z88dk_fastcall {
         if(menuInfoMode) {
           setupTitle();
         } else {
-          stopAudioTimer();
           return currentStats.highestLevel;
         }
       }

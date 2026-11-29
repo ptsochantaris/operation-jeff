@@ -7,6 +7,8 @@
 #define LAYER2_BASE_PAGE 18 // ...28
 #define PREFETCH_BASE_PAGE 214 // ...223
 
+#define MUSIC_FIFO_PAGE 212 // music read ahead from the SD card; stream-ro.asm has its own copy
+
 // One 8K page of banked scratch buffers, so none of them costs main-bank RAM. The
 // CPU reaches it by borrowing MMU3 (mmu3Borrow(SCRATCH_PAGE), which maps it at
 // 0x6000), the DMA by physical address. Sharing one page means borrows from
@@ -20,6 +22,8 @@
                                      //           (makeAssets.swift fails the build past 1K)
 #define ARTWORK_STASH_OFFSET  0x1000 // ..0x12AF  gameover.c
 #define SAVE_IMAGE_OFFSET     0x1400 // ..0x17FF  stats.c; only while creating the save file
+#define COPPER_TABLES_OFFSET  0x1800 // ..0x1A3F  copper.c; its kernels need this on a 256-byte boundary
+#define MUSIC_MAPS_OFFSET     0x1B00 // ..0x1F7F  stream.c; where each track is on the card
 // graphics-ro.asm has its own copy of PALETTE_BUFFER and SCRATCH_PAGE - keep in step
 #define paletteBuffer ((byte *)(SCRATCH_WINDOW + PALETTE_BUFFER_OFFSET))
 #define paletteStage  ((byte *)(SCRATCH_WINDOW + PALETTE_STAGE_OFFSET))

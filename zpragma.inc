@@ -1,7 +1,7 @@
 #pragma output printf = "%lu %d"
 #pragma output startup = 31
 
-#pragma output REGISTER_SP = 0             // move the stack to the top of memory
+#pragma output REGISTER_SP = 0xFB00        // the stack goes below the music ring buffer, which takes the top 1.25K (see stream-rw.asm)
 
 #pragma output CRT_ORG_CODE = 0x8000
 #pragma output CRT_INITIALIZE_BSS = 0      // no bss init

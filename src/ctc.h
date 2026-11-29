@@ -3,7 +3,7 @@
 
 #include "types.h"
 
-#define SAMPLE_TC_8K  219  // ~8kHz  (zap, siren, menu loop)
+#define SAMPLE_TC_8K  219  // ~8kHz  (zap, siren)
 #define SAMPLE_TC_16K 110  // ~16kHz (sting)
 
 struct ResourceInfo; // defined in assets.h; only used here by pointer

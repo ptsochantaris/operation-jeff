@@ -9,14 +9,21 @@ GLOBAL _copperDmaResident
 ; Things to know before adding to this file:
 ;
 ; - HARDWARE IM2 CAN HOLD THE DMA BACK. With hardware IM2 on (NextReg $C0 bit 0,
-;   which _setupInterrupts sets) and an interrupt source selected in NextRegs
-;   $CC-$CE, the DMA pauses while that interrupt is pending - and under DI a
-;   pending interrupt is never taken, so a transfer started there never runs and
-;   the game hangs in it. _setupInterrupts zeroes $CC-$CE, so this cannot bite
-;   today. If those registers are ever used (they are what lets an interrupt
-;   break into a long transfer - e.g. to keep the CTC sample ISR on time during
-;   an 80K blit), then no DMA may be started with interrupts disabled. Guide 2.9,
-;   note 10.
+;   which _setupInterrupts sets), the interrupt sources selected in NextRegs
+;   $CC-$CE pause the DMA from when they're requested until their handler's
+;   RETI. The music's (CTC channel 1, $CD bit 1) is selected, so that it keeps
+;   time through the copper uploads and 80K blits. Guide 2.9, note 10. So:
+;
+;   - NEVER START A DMA WITH INTERRUPTS OFF while music may be playing. A pending
+;     music interrupt would never be taken, so the transfer would never run, and
+;     the game would hang. The OS may use the DMA itself, so files.c clears $CD
+;     around its calls, which run under DI.
+;   - The CPU can get an instruction or so in between the pause and the handler.
+;     So the instructions straight after an enable ($87) mustn't program the DMA
+;     or depend on the transfer having finished. Here they're a ret, or
+;     clean-up, or the glyph loop's walk to its next character.
+;   - A handler mustn't use the DMA, or change the register selected on $243B: it
+;     may have interrupted an upload to $253B. (The nextreg instruction is fine.)
 ;
 ; - Every setting survives until $C3, the new mode flags included, so every
 ;   program here starts with one (dmaBegin). A transfer that inherited the
@@ -32,7 +39,7 @@ GLOBAL _copperDmaResident
 ;
 ; - Transfers run in continuous mode: the CPU stops until the last byte is
 ;   written, so nothing here has to wait for completion - but nothing else runs
-;   either, interrupts included, for the length of the transfer.
+;   either, for the length of the transfer, except the music (see above).
 ;
 ; - The port is decoded on A7-A0 only, so `out (c), r` works whatever is in B.
 ;   The code here still keeps BC = $006B, except where it says otherwise.

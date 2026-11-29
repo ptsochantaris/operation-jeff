@@ -19,6 +19,11 @@ SECTION PAGE_28_POSTISR
 ; NOTE: setting b1 (software reset) holds the channel reset on the Next so it
 ; never counts. Both the channel's own b7 AND NextReg 0xC5 bit0 must be set for
 ; the interrupt to reach the Z80 in IM2 mode.
+;
+; NextReg 0xC5 writes every channel's interrupt enable, and it's the same bit as
+; the control word's b7. Channel 1 plays the music (stream-rw.asm), so everything
+; written to 0xC5 keeps bit 1 set. That's harmless when no music is playing, as
+; the channel is stopped then.
 
 GLOBAL sampleStart, sampleLoop, sampleTC, _sampleActive
 GLOBAL ctcPtr, ctcEndLo, ctcEndHi      ; the ISR's SMC slots (ctc-rw.asm)
@@ -55,13 +60,13 @@ _startSample:
     out (c), a
     ld a, (sampleTC)      ; per-effect rate (28MHz/16/TC)
     out (c), a
-    nextreg 0xC5, 1       ; enable CTC channel 0 interrupt
+    nextreg 0xC5, 3       ; enable CTC channel 0 interrupt (and keep the music's)
     ei
     ret
 
 PUBLIC _stopAudioTimer
 _stopAudioTimer:
-    nextreg 0xC5, 0      ; mask CTC channel 0 interrupt
+    nextreg 0xC5, 2      ; mask CTC channel 0 interrupt (but not the music's)
     ld bc, CTC_AUDIO_CHANNEL
     ld a, 0x03           ; control word + software reset (halts the channel)
     out (c), a

@@ -3,13 +3,13 @@
 // Telegraph keyed while the end of level stats type in: random five-character
 // Morse groups on channel A of one chip. That chip is put in mono (nextreg 0x09
 // bits 7:5 = AY 2/1/0) so the single tone sits centred instead of in the left
-// ear; the drone's voice on that chip is channel B, which is centred anyway.
+// ear. Nothing else uses the AY meanwhile: the music goes to the DACs.
 // One generator in mono, rather than A and C in unison, because two unsynced
 // tone counters land at an arbitrary phase offset between the ears.
 #define TELEGRAPH_CHIP 0
 #define TELEGRAPH_MONO_BIT 0x20    // AY 0 mono, must match TELEGRAPH_CHIP
 #define TELEGRAPH_CHANNEL 0
-#define TELEGRAPH_PERIOD 303       // 722Hz, four octaves over the chip 0 drone voice
+#define TELEGRAPH_PERIOD 303       // 722Hz
 #define TELEGRAPH_CHIRP 6          // attack frame sits ~34 cents flat, like a keyed oscillator
 #define TELEGRAPH_AMPLITUDE 10
 #define TELEGRAPH_ATTACK 7         // one soft frame either side of each element
@@ -55,9 +55,7 @@ void effectTelegraphFinish(void) __z88dk_fastcall {
   telegraphFinishing = 1;
 }
 
-// Silences the channel at once. The mono bit is left for ayStopAllSound(), so
-// that the drone voice sharing this chip doesn't shift as it plays on into the
-// fade.
+// Silences the channel at once. The mono bit is left for ayStopAllSound().
 void effectTelegraphStop(void) __z88dk_fastcall {
   ayChipSelect(TELEGRAPH_CHIP);
   aySetAmplitude(TELEGRAPH_CHANNEL, 0);

@@ -48,10 +48,20 @@ The game packs all its resources into a single NEX file. Almost all data, except
 
 - Level backgrounds are converted from PNG to native Next using the `gfx2next` utility.
 - Generated images and palettes are compressed using the `zx0` utility.
-- Digital audio is copied through and volume adjusted where applicable.
+- Digital audio is copied through.
 - Level heightmaps are converted from PNG to *.hm files (which are just a raster of 8-bit brightness values).
 - The converted assets are then included a generated `assets.asm` file with an accompanying `assets.h` file. The ASM file builds the binary blob with all the binary data, sorted to fill each memory page as much as possible, and the H file creates defines which are used in the game to refer to each resource's (paged-in) address, data length, and page.
 - Finally the loading screen for the NEX is converted in a slightly different native format as required by the NEX spec.
+
+### Music
+
+The music is streamed from the SD card while the game runs, as 8-bit mono PCM at about 16KHz. Each track is a separate file, in a `music` folder next to the NEX. The game still works without them, just without music.
+
+- The converted tracks are in the `music` folder. `tools/music/convert.sh` makes them from the originals, which aren't in this repository, using `ffmpeg`.
+- `make all` puts the whole game in `dist/OperationJeff`, ready to copy to the SD card: the NEX, with the tracks in a `music` folder next to it.
+- `make install` copies that folder to where NextSync can send it from, skipping any tracks that haven't changed.
+- If a track doesn't play but its file is there, it may be too fragmented: run `.defrag` on it.
+- `src/stream-rw.asm` describes how the streaming works.
 
 ### Graphic Layers
 
@@ -83,6 +93,6 @@ The ROM is configured as `ROM3`, which is the traditional 48k Sinclair ZX Spectr
 #### The top 32k (`MMU4` -> `MMU7`)
 
 - `MMU4` to `MMU7` hold the executable code and read/write variables, buffers, etc.
-- The stack grows back from the end at $FFFF.
+- The top 1.25k, from `$FB00`, is the buffer that music is played from. The stack grows down from just below it.
 
-*All code (c) 2025-2026 Paul Tsochantaris, published under the MIT license.*
+*All code, and the converted music in the `music` folder, (c) 2025-2026 Paul Tsochantaris, published under the MIT license.*

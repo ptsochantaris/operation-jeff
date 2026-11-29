@@ -9,6 +9,7 @@ int main(void) {
   setupScreen();
   initTilemap();
   initStats();
+  initMusic(); // while interrupts are still off, as there's nothing for it to hold up
   setupInterrupts();
   loadSprites(); // must happen after interrupt setup
 

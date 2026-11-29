@@ -18,6 +18,7 @@ let fm = FileManager.default
 // of the 2MB Next's 1792K map (pages 0-223; 224-255 are the divMMC/esxDOS
 // window - see files.c, which pages 255 in for file I/O):
 //
+//   212      music read-ahead     - MUSIC_FIFO_PAGE in src/utility.h
 //   213      scratch buffers      - SCRATCH_PAGE in src/utility.h (copper image,
 //                                   palette buffer + staging, game over stash,
 //                                   save file image)
@@ -27,7 +28,7 @@ let fm = FileManager.default
 // something new is reserved. If assets outgrow it, the reserved pages must move
 // first: growing past them silently corrupts whatever is parked there, with no
 // build error to catch it.
-let ASSET_PAGE_LIMIT = 213
+let ASSET_PAGE_LIMIT = 212
 
 // A compressed palette is DMA'd into a 1K staging slot in the scratch page before
 // it is decompressed (PALETTE_STAGE_OFFSET, src/utility.h), so one larger than
@@ -94,26 +95,10 @@ do {
     let resourceSource = try fm.contentsOfDirectory(atPath: ORIG).filter {
         $0.hasSuffix(".pcm") || $0.hasSuffix(".nxp") || $0.hasSuffix(".spr")
     }
-    // Playback gain per sample, in dB. Applied here rather than at runtime because
-    // the CTC ISR streams these bytes straight to the DAC with outinb - scaling in
-    // flight would cost around 39T of its 151T, 8000 times a second. Each sample is
-    // scaled about its own DC centre so the DAC's rest level is unchanged, which is
-    // what keeps the start and end of a sample from thumping.
-    let sampleGainDb = ["menu.pcm": -4.0] // the drone in effectMenuLoop sits over this loop, not under it
-
     print("Copying: ", terminator: "")
     for item in resourceSource {
         print(item, terminator: " ")
-        guard let db = sampleGainDb[item] else {
-            try fm.copyItem(atPath: "\(ORIG)/\(item)", toPath: "\(DST)/\(item)")
-            continue
-        }
-        let gain = pow(10.0, db / 20.0)
-        let source = try Data(contentsOf: URL(fileURLWithPath: "\(ORIG)/\(item)"))
-        let centre = Double(source.reduce(0) { $0 + Int($1) }) / Double(source.count)
-        let scaled = source.map { UInt8(max(0, min(255, (centre + (Double($0) - centre) * gain).rounded()))) }
-        print("(\(db)dB)", terminator: " ")
-        try Data(scaled).write(to: URL(fileURLWithPath: "\(DST)/\(item)"))
+        try fm.copyItem(atPath: "\(ORIG)/\(item)", toPath: "\(DST)/\(item)")
     }
     print("Done")
 

@@ -13,7 +13,10 @@ static void nextLevel(byte gameStart) __z88dk_fastcall {
     endOfLeveLoop(previousLevel);
   }
 
+  fadeOutMusic(); // the menu's, or the end of level screen's
   fadePaletteDown(1, 1, 0);
+  wait(2); // with the fade above, this makes MUSIC_FADE_FRAMES
+  stopMusic();
 
   gameMode();
 
@@ -25,6 +28,7 @@ static void nextLevel(byte gameStart) __z88dk_fastcall {
   const struct LevelInfo info = levelInfo[newLevel];
   loadHeightmap(&info.heightmap);
 
+  playMusic(&levelMusic); // before the siren, which the OS call would hold up
   effectSiren();
   statsInitLevel();
 
@@ -134,6 +138,8 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
   if(startLevel > 0) {
     currentStats.level = startLevel - 1; // gets incremented right below
   }
+
+  cueLevelMusic(startLevel);
 
   initJeffs();
   initBombs();
