@@ -221,13 +221,16 @@ musicPump:
 
 ; Scale the ring page before page D by the volume, about the DAC's centre. With
 ; the volume as a fraction v of 256, (s - 128) * v + 128 is s * v + 128 * (1 - v),
-; and the first part is the high byte of a multiplication. Keeps D. 48T a byte.
+; and the first part is the high byte of a multiplication. Keeps D. 48T a byte,
+; or 21T at zero, where it stays while the music is off.
 .pumpScale:
     ld h, d
     dec h
     ld l, 0
     push de
     ld a, (_musicVolume)
+    or a
+    jr z, pumpSilence
     ld c, a
     srl a
     neg
@@ -242,6 +245,15 @@ musicPump:
     ld (hl), a
     inc l
     jp nz, pumpScaleLoop
+    pop de
+    ret
+
+.pumpSilence:
+    ld (hl), $80
+    ld d, h
+    ld e, 1
+    ld bc, 255
+    ldir
     pop de
     ret
 

@@ -163,6 +163,14 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
 
       byte pressed = readKeyboardLetter();
 
+      byte musicWasOn = musicOn;
+      if(musicKey(pressed)) {
+        pressed = 0; // so that it doesn't end a pause
+        if(musicOn != musicWasOn) {
+          status(musicOn ? "MUSIC ON" : "NO MUSIC"); // 8 characters is the most that fit
+        }
+      }
+
       switch(++loopCount) {
         case 1:
           copperEffectUpdate();

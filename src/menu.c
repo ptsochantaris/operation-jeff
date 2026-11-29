@@ -111,10 +111,12 @@ byte menuLoop(void) __z88dk_fastcall {
       }
     }
 
+    byte pressed = readKeyboardLetter();
+    musicKey(pressed);
+
     if(inputDelay) {
       --inputDelay;
     } else {
-      byte pressed = readKeyboardLetter();
       if(pressed == 'I') {
         inputDelay = SMALL_INPUT_DELAY;
         if(menuInfoMode) {

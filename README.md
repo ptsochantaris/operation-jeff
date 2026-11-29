@@ -31,7 +31,7 @@ Shoot bonuses for various benefits:
 
 If a bolt explodes especially close enough to a Jeff you get a small bonus as well.
 
-Press P to pause during the game.
+Press P to pause during the game, and M to turn the music on or off at any time (except while typing your name for a high score).
 
 |![Screenshot 1](screenshots/OperationJeffScreenshot1.jpg)|![Screenshot 2](screenshots/OperationJeffScreenshot2.jpg)|
 |--|--|

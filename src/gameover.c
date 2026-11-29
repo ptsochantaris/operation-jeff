@@ -154,6 +154,10 @@ void gameOverLoop(void) __z88dk_fastcall {
     }
 
     byte letter = readKeyboardLetter();
+    if(!entryY && musicKey(letter)) { // it's just a letter while typing a name
+      continue;
+    }
+
     if(letter < 8) {
       keyDown = 0;
       continue;

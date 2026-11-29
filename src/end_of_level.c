@@ -16,6 +16,7 @@ static byte typeGlyph[2];
 // One frame; returns 0 if it was clicked
 static byte frameUnclicked(void) __z88dk_fastcall {
   waitOne();
+  musicKey(readKeyboardLetter());
   if(!mouseState.handled) {
     mouseState.handled = 1;
     return 0;

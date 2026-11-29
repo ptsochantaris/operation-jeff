@@ -16,6 +16,8 @@ static struct MusicTrack *currentTrack;
 static word fragmentEnd; // the sector of the track that follows the open stream's last one
 static byte streamOpen = 0;
 static byte fadingOut;
+static byte musicKeyDown = 0;
+byte musicOn = 1;
 static byte previousPeripheral2;
 
 // The CTC runs off the 28MHz clock, which isn't 28MHz in every video mode, so a
@@ -156,6 +158,26 @@ byte streamAdvance(void) __z88dk_fastcall {
     return opened;
 }
 
+// Towards full volume, or silence if the music is off
+static void fadeToSetting(void) __z88dk_fastcall {
+    musicFade = musicOn ? MUSIC_FADE_STEP : -MUSIC_FADE_STEP;
+}
+
+byte musicKey(byte key) __z88dk_fastcall {
+    if(key != 'M') {
+        musicKeyDown = 0;
+        return 0;
+    }
+    if(!musicKeyDown) { // once per press
+        musicKeyDown = 1;
+        musicOn = !musicOn;
+        if(musicActive && !fadingOut) { // otherwise the next playMusic will apply it
+            fadeToSetting();
+        }
+    }
+    return 1;
+}
+
 void playMusic(struct MusicTrack *track) __z88dk_fastcall {
     stopMusic();
     if(!track->sectors) {
@@ -173,8 +195,8 @@ void playMusic(struct MusicTrack *track) __z88dk_fastcall {
     // another 6dB. Anything that plays a sample over one would have to change this.
     musicSecondPort = track == &levelMusic ? MUSIC_PORT : SAMPLE_PORT;
     fadingOut = 0;
-    musicFade = MUSIC_FADE_STEP;
-    musicVolume = track->position ? 0 : 255;
+    fadeToSetting();
+    musicVolume = (musicOn && !track->position) ? 255 : 0;
     if(openStreamAt(track->position)) {
         musicActive = 1; // the pump takes it from here
     } else {

@@ -59,23 +59,23 @@ BINARY "resources/sting.pcm"
 
 SECTION PAGE_36
 BINARY "resources/font.fnt"
-BINARY "resources/levelJ_0.nxi.zx0"
+BINARY "resources/info_0.nxi.zx0"
 BINARY "resources/heightmapK.hm.zx0"
 BINARY "resources/title_0.nxi.zx0"
-BINARY "resources/title_9.nxi.zx0"
-BINARY "resources/heightmapH.hm.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_37
 BINARY "resources/levelA_8.nxi.zx0"
 BINARY "resources/levelE_3.nxi.zx0"
+BINARY "resources/title_9.nxi.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_38
 BINARY "resources/levelA_7.nxi.zx0"
 BINARY "resources/levelE_4.nxi.zx0"
+BINARY "resources/heightmapH.hm.zx0"
 
 ;-------------------------------------------------     
 
@@ -333,7 +333,7 @@ BINARY "resources/levelQ_0.nxi.zx0"
 SECTION PAGE_78
 BINARY "resources/levelCompleteO_0.nxi.zx0"
 BINARY "resources/levelCompleteD_0.nxi.zx0"
-BINARY "resources/levelH_9.nxi.zx0"
+BINARY "resources/levelJ_0.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -347,7 +347,7 @@ BINARY "resources/levelE_0.nxi.zx0"
 SECTION PAGE_80
 BINARY "resources/levelG_4.nxi.zx0"
 BINARY "resources/levelB_7.nxi.zx0"
-BINARY "resources/info_0.nxi.zx0"
+BINARY "resources/levelM_0.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -501,21 +501,21 @@ BINARY "resources/heightmapM.hm.zx0"
 SECTION PAGE_102
 BINARY "resources/levelM_1.nxi.zx0"
 BINARY "resources/levelCompleteO_9.nxi.zx0"
-BINARY "resources/info_4.nxi.zx0"
+BINARY "resources/levelCompleteQ_7.nxi.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_103
 BINARY "resources/levelE_8.nxi.zx0"
 BINARY "resources/levelCompleteC_8.nxi.zx0"
-BINARY "resources/levelCompleteQ_7.nxi.zx0"
+BINARY "resources/levelL_0.nxi.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_104
 BINARY "resources/levelG_1.nxi.zx0"
 BINARY "resources/levelE_7.nxi.zx0"
-BINARY "resources/levelL_0.nxi.zx0"
+BINARY "resources/heightmapJ.hm.zx0"
 
 ;-------------------------------------------------     
 
@@ -529,7 +529,7 @@ BINARY "resources/levelC_0.nxi.zx0"
 SECTION PAGE_106
 BINARY "resources/levelCompleteI_1.nxi.zx0"
 BINARY "resources/levelG_3.nxi.zx0"
-BINARY "resources/heightmapJ.hm.zx0"
+BINARY "resources/info_4.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -557,7 +557,7 @@ BINARY "resources/levelA_0.nxi.zx0"
 SECTION PAGE_110
 BINARY "resources/levelCompleteD_9.nxi.zx0"
 BINARY "resources/levelCompleteG_9.nxi.zx0"
-BINARY "resources/info_3.nxi.zx0"
+BINARY "resources/info_5.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -578,7 +578,7 @@ BINARY "resources/levelCompleteD_6.nxi.zx0"
 SECTION PAGE_113
 BINARY "resources/levelCompleteC_9.nxi.zx0"
 BINARY "resources/levelI_5.nxi.zx0"
-BINARY "resources/levelJ_6.nxi.zx0"
+BINARY "resources/info_8.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -835,49 +835,49 @@ BINARY "resources/levelQ_6.nxi.zx0"
 
 SECTION PAGE_147
 BINARY "resources/levelCompleteE_6.nxi.zx0"
-BINARY "resources/info_1.nxi.zx0"
-BINARY "resources/info_8.nxi.zx0"
+BINARY "resources/levelCompleteM_6.nxi.zx0"
+BINARY "resources/levelCompleteA_7.nxi.zx0"
 BINARY "resources/levelN_8.nxi.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_148
-BINARY "resources/levelCompleteM_6.nxi.zx0"
-BINARY "resources/levelCompleteA_7.nxi.zx0"
 BINARY "resources/levelCompleteC_6.nxi.zx0"
-BINARY "resources/heightmapL.hm.zx0"
-
-;-------------------------------------------------     
-
-SECTION PAGE_149
 BINARY "resources/levelCompleteK_6.nxi.zx0"
 BINARY "resources/levelCompleteG_6.nxi.zx0"
-BINARY "resources/levelCompleteM_7.nxi.zx0"
 BINARY "resources/levelN_2.nxi.zx0"
 
 ;-------------------------------------------------     
 
-SECTION PAGE_150
+SECTION PAGE_149
+BINARY "resources/levelCompleteM_7.nxi.zx0"
 BINARY "resources/levelCompleteQ_6.nxi.zx0"
 BINARY "resources/levelCompleteL_6.nxi.zx0"
-BINARY "resources/levelCompleteF_6.nxi.zx0"
 BINARY "resources/gameOver_0.nxi.zx0"
 
 ;-------------------------------------------------     
 
-SECTION PAGE_151
+SECTION PAGE_150
+BINARY "resources/levelCompleteF_6.nxi.zx0"
 BINARY "resources/levelCompleteN_6.nxi.zx0"
 BINARY "resources/levelCompleteO_6.nxi.zx0"
-BINARY "resources/info_2.nxi.zx0"
 BINARY "resources/levelN_3.nxi.zx0"
 
 ;-------------------------------------------------     
 
-SECTION PAGE_152
+SECTION PAGE_151
 BINARY "resources/levelCompleteB_6.nxi.zx0"
 BINARY "resources/levelCompleteI_6.nxi.zx0"
-BINARY "resources/levelCompleteK_7.nxi.zx0"
+BINARY "resources/info_2.nxi.zx0"
 BINARY "resources/gameOver_7.nxi.zx0"
+
+;-------------------------------------------------     
+
+SECTION PAGE_152
+BINARY "resources/info_1.nxi.zx0"
+BINARY "resources/levelJ_6.nxi.zx0"
+BINARY "resources/levelCompleteK_7.nxi.zx0"
+BINARY "resources/levelP_0.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -885,7 +885,7 @@ SECTION PAGE_153
 BINARY "resources/levelK_0.nxi.zx0"
 BINARY "resources/levelCompleteG_7.nxi.zx0"
 BINARY "resources/levelCompleteD_7.nxi.zx0"
-BINARY "resources/levelN_1.nxi.zx0"
+BINARY "resources/levelH_9.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -893,14 +893,14 @@ SECTION PAGE_154
 BINARY "resources/levelCompleteN_7.nxi.zx0"
 BINARY "resources/levelCompleteF_7.nxi.zx0"
 BINARY "resources/levelCompleteE_7.nxi.zx0"
-BINARY "resources/levelM_0.nxi.zx0"
+BINARY "resources/heightmapD.hm.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_155
 BINARY "resources/levelI_8.nxi.zx0"
+BINARY "resources/info_3.nxi.zx0"
 BINARY "resources/levelI_1.nxi.zx0"
-BINARY "resources/info_5.nxi.zx0"
 BINARY "resources/levelI_9.nxi.zx0"
 
 ;-------------------------------------------------     
@@ -909,7 +909,7 @@ SECTION PAGE_156
 BINARY "resources/info_7.nxi.zx0"
 BINARY "resources/levelO_9.nxi.zx0"
 BINARY "resources/levelQ_8.nxi.zx0"
-BINARY "resources/heightmapD.hm.zx0"
+BINARY "resources/levelN_1.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -924,9 +924,9 @@ BINARY "resources/levelQ_9.nxi.zx0"
 SECTION PAGE_158
 BINARY "resources/levelQ_3.nxi.zx0"
 BINARY "resources/levelO_5.nxi.zx0"
-BINARY "resources/levelP_0.nxi.zx0"
 BINARY "resources/levelO_4.nxi.zx0"
 BINARY "resources/levelO_1.nxi.zx0"
+BINARY "resources/heightmapL.hm.zx0"
 BINARY "resources/levelN_4.nxi.zx0"
 
 ;-------------------------------------------------     

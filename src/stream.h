@@ -44,6 +44,15 @@ void restartMusic(struct MusicTrack *track) __z88dk_fastcall; // from the start
 void fadeOutMusic(void) __z88dk_fastcall;
 void stopMusic(void) __z88dk_fastcall; // both are safe to call when nothing is playing
 
+// Whether the player wants music. When this is off, the tracks still play, but
+// silently, so everything else works the same and it can come back at any time.
+extern byte musicOn;
+
+// M turns the music on and off. Call this every frame on any screen that should
+// allow it, with the key that's down or 0 for none, so that holding M only counts
+// once. Returns 1 if the key was M, which then shouldn't do anything else.
+byte musicKey(byte key) __z88dk_fastcall;
+
 // 13 pumps to reach silence, then up to 5 frames to play what's in the ring
 #define MUSIC_FADE_FRAMES 18
 
