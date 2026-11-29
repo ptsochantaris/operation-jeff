@@ -47,7 +47,7 @@ void stopMusic(void) __z88dk_fastcall; // both are safe to call when nothing is 
 // 13 pumps to reach silence, then up to 5 frames to play what's in the ring
 #define MUSIC_FADE_FRAMES 18
 
-// Puts the level music where a game starting at this level (from 0) should begin
+// Puts the level music where this level (from 0) begins. Call it while it's stopped.
 void cueLevelMusic(byte level) __z88dk_fastcall;
 
 #if MUSIC_DEBUG

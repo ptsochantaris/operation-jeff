@@ -39,9 +39,11 @@ static const byte timeConstants[] = { 109, 111, 115, 117, 121, 125, 128, 105 };
 // scratch page rather than the main bank
 #define trackMap(n) ((struct esx_filemap_entry *)(SCRATCH_WINDOW + MUSIC_MAPS_OFFSET) + (n) * MUSIC_MAX_FRAGMENTS)
 
-// How far into the level music each successive starting level begins, so that
-// players who continue from later levels don't always hear the same opening
-#define LEVEL_MUSIC_SECONDS 60
+// How far into the level music each level begins after the one before. Every
+// level has its own place, however long the others took, so the music builds up
+// with them. Even a perfect run lasts longer than the track, so without this the
+// last levels would get its quiet opening again.
+#define LEVEL_MUSIC_SECONDS 70
 #define LEVEL_MUSIC_STEP ((word)(LEVEL_MUSIC_SECONDS * 16055L / 512)) // in sectors
 
 #if MUSIC_DEBUG

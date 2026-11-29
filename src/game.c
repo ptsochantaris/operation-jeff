@@ -1,5 +1,9 @@
 #include "base.h"
 
+#if SMALL_INPUT_DELAY < MUSIC_FADE_FRAMES
+#error "Pausing needs the music to fade out before any key can end the pause"
+#endif
+
 static void nextLevel(byte gameStart) __z88dk_fastcall {
   byte previousLevel = currentStats.level;
   if(previousLevel == 0xFF) { previousLevel = 0; }
@@ -28,6 +32,7 @@ static void nextLevel(byte gameStart) __z88dk_fastcall {
   const struct LevelInfo info = levelInfo[newLevel];
   loadHeightmap(&info.heightmap);
 
+  cueLevelMusic(newLevel);
   playMusic(&levelMusic); // before the siren, which the OS call would hold up
   effectSiren();
   statsInitLevel();
@@ -55,6 +60,8 @@ static void gameMode(void) __z88dk_fastcall {
   mouseReset();
 }
 
+// The music is always stopped by now. The cheats leave it that way, as nextLevel
+// starts whatever comes next.
 static void pauseKeys(byte key) __z88dk_fastcall {
   if(keyboardSymbolShiftPressed && keyboardShiftPressed && key == 'N') {
     nextLevel(0);
@@ -75,6 +82,7 @@ static void pauseKeys(byte key) __z88dk_fastcall {
     return;
   }
 
+  playMusic(&levelMusic); // from where the pause's fade started
   status("GO");
 }
 
@@ -139,8 +147,6 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
     currentStats.level = startLevel - 1; // gets incremented right below
   }
 
-  cueLevelMusic(startLevel);
-
   initJeffs();
   initBombs();
 
@@ -192,6 +198,13 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
         --inputDelay;
 
       } else {
+        if(pause) {
+          // It has faded out by now, as no keys are read for longer than that
+          // takes. This comes before any key that could end the pause, and does
+          // nothing once the music has stopped.
+          stopMusic();
+        }
+
         switch(pressed) {
           case 0:
             break;
@@ -204,6 +217,7 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
             if(!pause) { // else fallthrough
               inputDelay = SMALL_INPUT_DELAY;
               pause = 1;
+              fadeOutMusic();
               status("PAUSE");
               break;
             }

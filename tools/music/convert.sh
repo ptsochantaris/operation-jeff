@@ -76,6 +76,6 @@ convert "$ALBUM/22 Orange Dust.mp3"     OperationJeffGameOver 0   240.2 0.4 0
 # The game plays this one on half as many DACs as the rest, as the samples need the
 # others, which makes it 6dB quieter. This boost brings it up to the game over
 # music on average (in LUFS), though it starts quieter than that and builds up.
-# The last 57 seconds of the original are silent. Keep it under 34 minutes (see
+# The last 3 seconds of the original are silent. Keep it under 34 minutes (see
 # src/stream.h).
-convert "$LEVEL"                        OperationJeffLevel    0   1272  1   5
+convert "$LEVEL"                        OperationJeffLevel    0   1318  1   5
