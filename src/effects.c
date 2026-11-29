@@ -2,17 +2,17 @@
 
 static const struct ResourceInfo zapEffect = R_zzzap_pcm;
 void effectZap(void) __z88dk_fastcall {
-  playSample(&zapEffect, SAMPLE_TC_8K, 0);
+  playSample(&zapEffect, SAMPLE_TC_8K);
 }
 
 static const struct ResourceInfo sirenEffect = R_siren_pcm;
 void effectSiren(void) __z88dk_fastcall {
-  playSample(&sirenEffect, SAMPLE_TC_8K, 0);
+  playSample(&sirenEffect, SAMPLE_TC_8K);
 }
 
 static const struct ResourceInfo stingEffect = R_sting_pcm;
 void effectSting(void) __z88dk_fastcall {
-  playSample(&stingEffect, SAMPLE_TC_16K, 0);
+  playSample(&stingEffect, SAMPLE_TC_16K);
 }
 
 void effectFire(void) __z88dk_fastcall {

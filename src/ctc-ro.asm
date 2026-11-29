@@ -2,7 +2,7 @@ SECTION PAGE_28_POSTISR
 
 ; CTC audio sample player - the pure code half (no self-modification of its own,
 ; no data), so it lives in bank 28 to save the always-mapped code_compiler
-; region. The mutable sample state AND the ISR live in ctc-rw.asm: the handler
+; region. The ISR lives in ctc-rw.asm with its state in its operands: the handler
 ; self-modifies, which bank 28 cannot do (Layer 2 write-through would send the
 ; store to VRAM), and it is hot enough to be worth the always-mapped bytes.
 ; The routines here are only called from mainline code with bank 28 mapped.
@@ -17,49 +17,49 @@ SECTION PAGE_28_POSTISR
 ;   b4=0 edge (n/a)         b3=0 auto-trigger    b2=1 time constant follows
 ;   b1=0 NO reset           b0=1 control word
 ; NOTE: setting b1 (software reset) holds the channel reset on the Next so it
-; never counts. Both the channel's own b7 AND NextReg 0xC5 bit0 must be set for
-; the interrupt to reach the Z80 in IM2 mode.
+; never counts.
 ;
 ; NextReg 0xC5 writes every channel's interrupt enable, and it's the same bit as
-; the control word's b7. Channel 1 plays the music (stream-rw.asm), so everything
+; the control word's b7, so whichever was written last counts. Channel 1 plays the music (stream-rw.asm), so everything
 ; written to 0xC5 keeps bit 1 set. That's harmless when no music is playing, as
 ; the channel is stopped then.
 
-GLOBAL sampleStart, sampleLoop, sampleTC, _sampleActive
-GLOBAL ctcPtr, ctcEndLo, ctcEndHi      ; the ISR's SMC slots (ctc-rw.asm)
+GLOBAL _sampleActive
+GLOBAL ctcPtr, ctcStop, ctcEndLo, ctcEndHi ; the ISR's SMC slots (ctc-rw.asm)
 
 CTC_AUDIO_CHANNEL equ 0x183b
 
+; void startSample(word source, word length, byte tc) __z88dk_callee __smallc
 PUBLIC _startSample
 _startSample:
     pop hl                ; return address
-    pop bc                ; loop (in C)
-    pop de                ; time constant (in E)
-    ld a, e
-    ld (sampleTC), a      ; the ISR never reads this, so it is safe to set early
-    pop de                ; length
+    pop bc                ; time constant (in C)
+    pop de                ; length (not zero)
     ex (sp), hl           ; HL = source, return address back on stack
 
     ; Everything below is state the ISR reads, so it goes up under di. A sample
     ; already playing would otherwise slip an interrupt between these stores and
     ; write its own (stale) pointer over the new one.
     di
-    ld a, c
-    ld (sampleLoop), a
     ld (ctcPtr+1), hl     ; prime the handler's pointer operand
-    ld (sampleStart), hl
+    ld a, h
     add hl, de            ; end = source + length
-    ld a, l
-    ld (ctcEndLo+1), a    ; ...and the two halves of its end compare
+    cp h                  ; does it end in the page it starts in? (the loads below
+    ld a, l               ; keep the flags)
+    ld (ctcEndLo+1), a
+    jr z, startSampleStop ; if so, the first stop is the end of the sample...
+    xor a                 ; ...and otherwise it's the end of the page
+.startSampleStop:
+    ld (ctcStop+1), a
     ld a, h
     ld (ctcEndHi+1), a
     ld a, 1
     ld (_sampleActive), a
+    ld e, c
     ld bc, CTC_AUDIO_CHANNEL
     ld a, 0x85            ; timer, /16, int enable, TC follows, no reset
     out (c), a
-    ld a, (sampleTC)      ; per-effect rate (28MHz/16/TC)
-    out (c), a
+    out (c), e            ; per-effect rate (28MHz/16/TC)
     nextreg 0xC5, 3       ; enable CTC channel 0 interrupt (and keep the music's)
     ei
     ret
