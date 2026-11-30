@@ -99,7 +99,7 @@ let LOADING_CONVERSION: ImageConversion = .dither(contrastPenalty: 0.12)
 // whatever the screen's other colours are. Layer 2's transparent colour is still
 // the Next's default at that point, so black is fine there, but this isn't.
 let LOADING_BAR_INDEX = 19
-let LOADING_BAR_COLOUR = (r: 4, g: 5, b: 5) // RGB333
+let LOADING_BAR_COLOUR = (r: 7, g: 4, b: 0) // RGB333, the same orange as bootColour in src/screen.c
 let LOADING_TRANSPARENT = 0xE3 // RGB332
 
 // Disable stdout buffering so partial prints (terminator: "") appear immediately
