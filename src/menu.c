@@ -14,7 +14,7 @@ static void loadTitleScreen(void) __z88dk_fastcall {
     // behind, and the palette under it is still the loading screen's. Flatten
     // it to that same orange so the blit below lands unseen - blacking it out
     // would hide the blit just as well, but at the cost of a black flash.
-    floodPaletteWithBootColour(1);
+    floodPalette(bootColour, 1);
   }
   loadScreen(titleInfo.screens);
   if(shouldFadeTitle) {

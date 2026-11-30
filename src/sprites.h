@@ -9,7 +9,10 @@ typedef struct sprite_info {
     byte pattern;
 };
 
-void loadSprites(void) __z88dk_fastcall;
+extern const struct ResourceInfo menuSprites[];
+
+void loadSprites(const struct ResourceInfo *restrict half) __z88dk_fastcall;
+void flashSprites(void) __z88dk_fastcall;
 void setSpriteGameClipping(void) __z88dk_fastcall;
 void setSpriteMenuClipping(void) __z88dk_fastcall;
 

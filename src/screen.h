@@ -9,6 +9,7 @@
 #define HEIGHTMAP_HEIGHT 64
 
 extern const byte clipBytes[];
+extern const byte bootColour[];
 
 #define nonHudPaletteColourCount (256-HUD_COLOUR_COUNT)
 

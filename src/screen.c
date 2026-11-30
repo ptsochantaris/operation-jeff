@@ -176,7 +176,7 @@ void configLayer2(word writeThroughEnable) __z88dk_fastcall {
 
 // The orange the title screen's background quantises down to, which is also
 // the one the HUD keeps at index 250 - see hudPalette in hud.c. Not static:
-// floodPaletteWithBootColour in graphics-ro.asm reads it too.
+// the menu floods the palette with it too.
 const byte bootColour[] = { COLOR9(7, 4, 0) };
 
 // Near-black for the save data message (stats.c), in the HUD's black slot.

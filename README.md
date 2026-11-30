@@ -49,6 +49,8 @@ The game packs all its resources into a single NEX file. Almost all data, except
 - Level backgrounds are converted from PNG to native Next using the `gfx2next` utility.
 - Level backgrounds and the loading screen can also be 24-bit sRGB PNGs, which are dithered to the Next's 512 colours. Levels where that doesn't look good, such as those with flat surfaces, can have their own settings in `LEVEL_CONVERSIONS`. Those with a 256-colour palette are converted as they are, with each colour becoming the nearest Next one. Every other image needs a 256-colour palette.
 - Generated images and palettes are compressed using the `zx0` utility.
+- There's a sprite sheet for each level, with the same letter as its background (`spritesA.spr` goes with `OperationJeffLevelA.png`), and `spritesMenu.spr` for the menus, end of level and game over screens. Each has all 64 patterns, as 16x16 8-bit sprites, in the same order. They all use the palette in `default.nxp`, so load that when editing them. It's the Next's standard palette, except for 17 entries set to the exact colours of some of the Jeff. Index 0 is transparent, so use index 4 for black.
+- At the end of a level, all the sprites turn white, whatever colours they use.
 - Digital audio is copied through.
 - Level heightmaps are converted from PNG to *.hm files (which are just a raster of 8-bit brightness values).
 - The converted assets are then included a generated `assets.asm` file with an accompanying `assets.h` file. The ASM file builds the binary blob with all the binary data, sorted to fill each memory page as much as possible, and the H file creates defines which are used in the game to refer to each resource's (paged-in) address, data length, and page.
@@ -88,7 +90,7 @@ The ROM is configured as `ROM3`, which is the traditional 48k Sinclair ZX Spectr
 
 #### The middle 16k (`MMU2` and `MMU3`)
 
-- `MMU2` would traditionally be the ULA on a Spectrum but that is shifted to page 10 and assigned to `MMU3` below. Instead this slot is either (a) used as an extension for 16k-size buffers starting at `MMU1`, like when loading sprites and playing audio loops, or (b) as a write destination for data when we're decompressing zx0 data read from `MMU1` such as level screens.
+- `MMU2` would traditionally be the ULA on a Spectrum but that is shifted to page 10 and assigned to `MMU3` below. Instead this slot is either (a) used as an extension for 16k-size buffers starting at `MMU1`, like when playing digital audio, or (b) as a write destination for data when we're decompressing zx0 data read from `MMU1`, such as level screens and sprite sheets.
 - `MMU3` would traditionally point to the tilemap on the ZX Spectrum Next, but most of the time we point it to page 10, which is to where the ULA has been relocated (so that `MMU1` and `MMU2` can form a contiguous memory space for audio playback). The game can flip between the two when required to modify each one.
 - `MMU3` Acts as secondary buffer as well, currently used when loading palettes, as that can happen simultaneously while playing digital sound from the "main" buffer area at `MMU1` and `MMU2`.
 

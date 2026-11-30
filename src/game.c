@@ -28,6 +28,7 @@ static void nextLevel(byte gameStart) __z88dk_fastcall {
   // must pass the global's slice pointer, not the stack copy's, so that it can
   // match the prefetch tag and turn this load into a DMA blit
   loadScreen(levelInfo[newLevel].level.screens);
+  loadSprites(levelInfo[newLevel].sprites);
 
   const struct LevelInfo info = levelInfo[newLevel];
   loadHeightmap(&info.heightmap);
@@ -42,10 +43,6 @@ static void nextLevel(byte gameStart) __z88dk_fastcall {
   initHud(newLevel); // also stashes it own palette entries
 
   fadeExistingPaletteUp();
-
-  selectPalette(2);
-  writeColourToIndex(info.jeffDark, 128);
-  writeColourToIndex(info.jeffBright, 224);
 
   sprintf(textBuf, "ZONE %02d", newLevel + 1);
   status(textBuf);

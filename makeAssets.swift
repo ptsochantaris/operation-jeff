@@ -18,6 +18,7 @@ let fm = FileManager.default
 // of the 2MB Next's 1792K map (pages 0-223; 224-255 are the divMMC/esxDOS
 // window - see files.c, which pages 255 in for file I/O):
 //
+//   211      sprite sheet staging - SPRITE_STAGE_PAGE in src/utility.h
 //   212      music read-ahead     - MUSIC_FIFO_PAGE in src/utility.h
 //   213      scratch buffers      - SCRATCH_PAGE in src/utility.h (copper image,
 //                                   palette buffer + staging, game over stash,
@@ -28,7 +29,7 @@ let fm = FileManager.default
 // something new is reserved. If assets outgrow it, the reserved pages must move
 // first: growing past them silently corrupts whatever is parked there, with no
 // build error to catch it.
-let ASSET_PAGE_LIMIT = 212
+let ASSET_PAGE_LIMIT = 211
 
 // A compressed palette is DMA'd into a 1K staging slot in the scratch page before
 // it is decompressed (PALETTE_STAGE_OFFSET, src/utility.h), so one larger than
@@ -59,6 +60,20 @@ let FONT_VARIANTS: [(colour: Int, name: String)] = [
 let FONT_SIDEWAYS_VARIANTS: [(colour: Int, name: String)] = [
     (255, "HUD_WHITE"),
 ]
+
+// Sprite sheets: one for each level, named after its artwork's letter, and one for
+// the menus, end of level and game over screens. Each has all 64 patterns, in the
+// same order (the pattern numbers are in src/jeff.c, src/bomb.c, src/bomb.h and
+// src/control-rw.asm), as 8-bit indices into the palette they all share,
+// SPRITE_PALETTE. Index 0 is transparent. It's the Next's standard palette, except
+// for 17 entries set to the exact colours of some of the Jeff. Most only differ in
+// the lowest bit of blue, which the standard palette can't choose, but 4 (black),
+// 5, 218 and 241 are colours that would otherwise have clashed with another entry.
+let SPRITE_SHEETS = LETTERS.map { String($0) } + ["Menu"]
+let SPRITE_PALETTE = "default.nxp"
+let SPRITE_PATTERN_BYTES = 256
+let SPRITE_SHEET_BYTES = 64 * SPRITE_PATTERN_BYTES
+let SPRITE_HALF_BYTES = SPRITE_SHEET_BYTES / 2 // an 8K page, which is how they're decompressed
 
 // Level screens. Layer 2's transparent colour (NextReg $14, set by setupScreen) is
 // black, compared against the top 8 bits of each 9-bit colour - so any artwork that
@@ -122,7 +137,7 @@ do {
     try fm.createDirectory(atPath: DST, withIntermediateDirectories: false)
 
     let resourceSource = try fm.contentsOfDirectory(atPath: ORIG).filter {
-        $0.hasSuffix(".pcm") || $0.hasSuffix(".nxp") || $0.hasSuffix(".spr")
+        $0.hasSuffix(".pcm") || $0.hasSuffix(".nxp")
     }
     print("Copying: ", terminator: "")
     for item in resourceSource {
@@ -133,6 +148,17 @@ do {
 
     print("Font: ", terminator: "")
     try bakeFont().write(to: URL(fileURLWithPath: "\(DST)/\(FONT_FILE)"))
+    print("Done")
+
+    print("Sprites: ", terminator: "")
+    let spritePaletteSize = try Data(contentsOf: URL(fileURLWithPath: "\(ORIG)/\(SPRITE_PALETTE)")).count
+    guard spritePaletteSize == 512 else {
+        fatalError("\(SPRITE_PALETTE) is \(spritePaletteSize) bytes - it needs 256 9-bit colours, which is 512")
+    }
+    for sheet in SPRITE_SHEETS {
+        print(sheet, terminator: " ")
+        try convertSprites(sheet)
+    }
     print("Done")
 
     // Convert all heightmaps (CoreGraphics, sequential — they are small and fast).
@@ -177,7 +203,13 @@ do {
                 group.addTask { try compressFile("\(DST)/\(base)_\(number).nxi", to: "\(DST)/\(base)_\(number).nxi.zx0") }
             }
         }
-        // Palettes (title/info/gameOver generated; default copied from source).
+        // Sprite sheets (2 halves each).
+        for sheet in SPRITE_SHEETS {
+            for half in 0 ..< 2 {
+                group.addTask { try compressFile("\(DST)/sprites\(sheet)_\(half).spr", to: "\(DST)/sprites\(sheet)_\(half).spr.zx0") }
+            }
+        }
+        // Palettes (default is copied from source, the rest are generated).
         let paletteBases = ["title", "info", "gameOver", "default"] + LETTERS.flatMap { ["level\($0)", "levelComplete\($0)"] }
         for base in paletteBases {
             group.addTask { try compressFile("\(DST)/\(base).nxp", to: "\(DST)/\(base).nxp.zx0") }
@@ -192,14 +224,14 @@ do {
     print("Done")
 
     let filesDst = try fm.contentsOfDirectory(atPath: DST).filter {
-        $0.hasSuffix(".nxp") || $0.hasSuffix(".nxi") || $0.hasSuffix(".hm")
+        $0.hasSuffix(".nxp") || $0.hasSuffix(".nxi") || $0.hasSuffix(".spr") || $0.hasSuffix(".hm")
     }
     for file in filesDst {
         try fm.removeItem(atPath: "\(DST)/\(file)")
     }
 
     let assetFiles = try fm.contentsOfDirectory(atPath: DST).filter {
-        $0.hasSuffix(".nxp.zx0") || $0.hasSuffix(".pcm") || $0.hasSuffix(".nxi.zx0") || $0.hasSuffix(".spr") || $0.hasSuffix(".hm.zx0") || $0 == FONT_FILE
+        $0.hasSuffix(".nxp.zx0") || $0.hasSuffix(".pcm") || $0.hasSuffix(".nxi.zx0") || $0.hasSuffix(".spr.zx0") || $0.hasSuffix(".hm.zx0") || $0 == FONT_FILE
     }.map {
         DST + "/" + $0
     }
@@ -228,6 +260,19 @@ private func convertBanked(from pngPath: String, baseName: String, kind: ImageKi
         try bank.write(to: URL(fileURLWithPath: "\(DST)/\(baseName)_\(index).nxi"))
     }
     try image.paletteBytes.write(to: URL(fileURLWithPath: "\(DST)/\(baseName).nxp"))
+}
+
+/// Splits a sprite sheet into two 8K halves (`sprites<sheet>_<n>.spr`). See SPRITE_SHEETS.
+private func convertSprites(_ sheet: String) throws {
+    let path = "\(ORIG)/sprites\(sheet).spr"
+    let patterns = [UInt8](try Data(contentsOf: URL(fileURLWithPath: path)))
+    guard patterns.count == SPRITE_SHEET_BYTES else {
+        fatalError("\(path) is \(patterns.count) bytes - it needs all 64 8-bit patterns, which is \(SPRITE_SHEET_BYTES)")
+    }
+    for half in 0 ..< 2 {
+        let bytes = patterns[half * SPRITE_HALF_BYTES ..< (half + 1) * SPRITE_HALF_BYTES]
+        try Data(bytes).write(to: URL(fileURLWithPath: "\(DST)/sprites\(sheet)_\(half).spr"))
+    }
 }
 
 /// Converts the loading screen's PNG (paletted or 24-bit) to a single raster file

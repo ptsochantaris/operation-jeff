@@ -79,6 +79,7 @@ void gameOverLoop(void) __z88dk_fastcall {
   stopAudioTimer();
   ayStopAllSound();
   gameOverEffect();
+  loadSprites(menuSprites); // before the music, and after the sample that may have been playing
   persistHighestLevel();
   restartMusic(&gameOverMusic); // after the save, which would stop it
   loadGameOverScreen();

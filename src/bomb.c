@@ -46,9 +46,6 @@ static void retireBomb(struct bomb *b) __z88dk_fastcall {
 }
 
 static struct bomb bombStore[bombCount];
-static const word bombColorIndex[] = { 240, 245, 249, 254 };
-static const word whiteColor = 0x01ff;
-static word bombStash[] = { 0, 0, 0, 0 };
 
 void initBombs(void) __z88dk_fastcall {
     cooldown = 0;
@@ -59,23 +56,6 @@ void initBombs(void) __z88dk_fastcall {
     for(byte f = 0; f != bombCount; ++f, ++b) {
         b->sprite.index = f;
         retireBomb(b);
-    }
-}
-
-void bombsRestoreFromFlash(void) __z88dk_fastcall {
-    selectPalette(2);
-    for(byte i=0; i != 4; ++i) {
-        word index = *(bombColorIndex+i);
-        writeColourToIndex(bombStash+i, index);
-    }
-}
-
-void bombsFlashAll(void) __z88dk_fastcall {
-    selectPalette(2);
-    for(byte i=0; i != 4; ++i) {
-        word index = *(bombColorIndex+i);
-        readColourFromIndex(bombStash+i, index);
-        writeColourToIndex(&whiteColor, index);
     }
 }
 

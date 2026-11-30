@@ -195,11 +195,11 @@ static void stashHudPalette(byte level) __z88dk_fastcall {
   *data++ = info.fontDark[0];
   *data++ = info.fontDark[1];
 
-  *data++ = info.jeffBright[0];
-  *data++ = info.jeffBright[1];
+  *data++ = info.fillLight[0];
+  *data++ = info.fillLight[1];
 
-  *data++ = info.jeffDark[0];
-  *data = info.jeffDark[1];
+  *data++ = info.fillDark[0];
+  *data = info.fillDark[1];
 
   byte previousMmu3 = mmu3Borrow(SCRATCH_PAGE);
   memcpy(paletteBuffer + (HUD_BASE * 2), hudPalette, HUD_COLOUR_BYTES);

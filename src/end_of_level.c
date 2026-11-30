@@ -113,8 +113,7 @@ static void endOfLevelSequence(const struct LevelInfo *levelInfo) __z88dk_fastca
   status("CLEAR");
   
   ayStopAllSound();
-  jeffFlashAll();
-  bombsFlashAll();
+  flashSprites();
 
   wait(20);
   copperEffectOff();
@@ -130,7 +129,7 @@ static void endOfLevelSequence(const struct LevelInfo *levelInfo) __z88dk_fastca
   while(sampleActive) {
     waitOne(); // let the sting finish before reusing the sample banks
   }
-  bombsRestoreFromFlash();
+  loadSprites(menuSprites); // also ends the flash
 
   loadScreen(&(levelInfo->endOfLevel.screens));
   // The last effects' envelopes may still be going, and the telegraph shares

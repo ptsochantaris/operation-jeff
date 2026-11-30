@@ -287,14 +287,6 @@ static void jeffEscape(struct jeff *restrict j) __z88dk_fastcall {
     currentStats.damageFlash = DAMAGE_FLASH_DURATION;
 }
 
-void jeffFlashAll(void) __z88dk_fastcall {
-    // flash jeffs white
-    selectPalette(2);
-    const word white = 0x01FF;
-    writeColourToIndex(&white, 128);
-    writeColourToIndex(&white, 224);
-}
-
 static byte jeffCheckBombs(struct jeff *restrict j) __z88dk_fastcall {
     if(explodingBombCount==0) {
         return 0;

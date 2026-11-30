@@ -1,6 +1,6 @@
 SECTION PAGE_28_POSTISR
 
-GLOBAL _mmu3Borrow, _mmu3Return, _bootColour, font_data, setPaletteCommitRed, setPaletteCommitGreen, setPaletteCommit
+GLOBAL _mmu3Borrow, _mmu3Return, font_data, setPaletteCommitRed, setPaletteCommitGreen, setPaletteCommit
 GLOBAL selectLayer2PageInternal, selectPageForXInDeAndSetupH
 GLOBAL _waitFrame
 
@@ -226,35 +226,6 @@ _printAttributes:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-PUBLIC _readColourFromIndex
-_readColourFromIndex:
-    pop hl ; address
-    pop bc ; index
-    ex (sp), hl ; colour address, put address back
-
-    ld a, c
-    nextreg 64, a ; REG_PALETTE_INDEX
-
-    ld bc, $243B
-    ld a, 65 ; REG_PALETTE_VALUE_8
-    out (c), a
-    inc b
-    in a, (c)
-    ld (hl), a
-
-    inc hl
-
-    dec b
-    ld a, 68 ; REG_PALETTE_VALUE_16
-    out (c), a
-    inc b
-    in a, (c)
-    ld (hl), a
-
-    RET
-
-;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-
 PUBLIC _setHudBackground
 _setHudBackground:
     nextreg $43, $11  ; // select palette 0001 0001 and enable ulanext flag
@@ -290,26 +261,32 @@ _writeColourToIndex:
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
-; Flatten a palette to the boot colour. A screen blitted in under this stays
-; invisible, which is what the cold boot path wants: the raster arrives while
-; the palette still belongs to the loading screen, and holding the orange is
-; a lot less jarring than blacking the palette out to hide it.
+; void floodPalette(const byte *colour, byte paletteMask) __z88dk_callee __smallc
 ;
-; This replaces _zeroPalette, which lost its last caller when the cold boot
-; title load started holding the boot colour instead of blacking out.
+; Set a whole palette to one colour, and leave it selected. The end of level
+; flash turns all the sprites white with it, and the cold boot path floods layer
+; 2 with the boot colour. A screen blitted in under that stays invisible: the
+; raster arrives while the palette still belongs to the loading screen, and
+; holding the orange is a lot less jarring than blacking the palette out to hide it.
 
-PUBLIC _floodPaletteWithBootColour
-_floodPaletteWithBootColour:
-    call _selectPalette ; mask is in L, passed through to this, and it also resets the palette index to 0
+PUBLIC _floodPalette
+_floodPalette:
+    pop de ; address
+    pop hl ; palette mask
+    call _selectPalette ; takes the mask in L, and also resets the palette index to 0
+    pop hl ; colour address
+    push de ; address back on stack
 
-    ld hl, (_bootColour) ; L gets the packed RRRGGGBB byte, H the odd blue bit
+    ld e, (hl) ; the packed RRRGGGBB byte
+    inc hl
+    ld d, (hl) ; the odd blue bit
     ld b, 0 ; djnz treats 0 as 256, so all 256 palette entries are written
-.floodPaletteWithBootColourLoop:
-    ld a, l
+.floodPaletteLoop:
+    ld a, e
     nextreg 68, a ; REG_PALETTE_VALUE_16
-    ld a, h
+    ld a, d
     nextreg 68, a ; REG_PALETTE_VALUE_16
-    djnz floodPaletteWithBootColourLoop
+    djnz floodPaletteLoop
 
     RET
 

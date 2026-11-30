@@ -7,6 +7,8 @@
 #define LAYER2_BASE_PAGE 18 // ...28
 #define PREFETCH_BASE_PAGE 214 // ...223
 
+#define SPRITE_STAGE_PAGE 211 // half a sprite sheet at a time, on its way to the sprite hardware (sprites.c)
+
 #define MUSIC_FIFO_PAGE 212 // music read ahead from the SD card; stream-ro.asm has its own copy
 
 // One 8K page of banked scratch buffers, so none of them costs main-bank RAM. The

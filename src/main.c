@@ -11,7 +11,7 @@ int main(void) {
   initStats();
   initMusic(); // while interrupts are still off, as there's nothing for it to hold up
   setupInterrupts();
-  loadSprites(); // must happen after interrupt setup
+  loadSprites(menuSprites); // must happen after interrupt setup
 
   // The title has to be decompressed at boot anyway, so do it into the prefetch
   // pages: the cold-boot cost is one extra DMA blit, and in exchange the copy
