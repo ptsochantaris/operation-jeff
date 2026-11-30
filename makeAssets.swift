@@ -61,14 +61,18 @@ let FONT_SIDEWAYS_VARIANTS: [(colour: Int, name: String)] = [
     (255, "HUD_WHITE"),
 ]
 
-// Sprite sheets: one for each level, named after its artwork's letter, and one for
-// the menus, end of level and game over screens. Each has all 64 patterns, in the
-// same order (the pattern numbers are in src/jeff.c, src/bomb.c, src/bomb.h and
+// Sprite sheets: one for each level, named after its artwork's letter (spritesA.spr
+// goes with OperationJeffLevelA.png), and spritesMenu.spr for the menus, end of
+// level and game over screens. Each has all 64 16x16 patterns, in the same order
+// (the pattern numbers are in src/jeff.c, src/bomb.c, src/bomb.h and
 // src/control-rw.asm), as 8-bit indices into the palette they all share,
-// SPRITE_PALETTE. Index 0 is transparent. It's the Next's standard palette, except
-// for 17 entries set to the exact colours of some of the Jeff. Most only differ in
-// the lowest bit of blue, which the standard palette can't choose, but 4 (black),
-// 5, 218 and 241 are colours that would otherwise have clashed with another entry.
+// SPRITE_PALETTE.
+//
+// Load that palette when editing them. Index 0 is transparent, so use index 4 for
+// black. It's the Next's standard palette, except for 17 entries set to the exact
+// colours of some of the Jeff. Most only differ in the lowest bit of blue, which
+// the standard palette can't choose, but 4 (black), 5, 218 and 241 are colours
+// that would otherwise have clashed with another entry.
 let SPRITE_SHEETS = LETTERS.map { String($0) } + ["Menu"]
 let SPRITE_PALETTE = "default.nxp"
 let SPRITE_PATTERN_BYTES = 256
@@ -92,7 +96,10 @@ let LEVEL_HUD_COLUMNS = 16
 let LEVEL_OPAQUE_BLACK = (r: 1, g: 0, b: 0) // RGB333
 let LEVEL_PALETTE_LIMIT = 245 // HUD_BASE in src/hud.h: the HUD's colours take the entries from there up
 
-// How 24-bit level backgrounds and loading screens are converted. Dithering suits gradients and
+// Level backgrounds and the loading screen can be 24-bit sRGB PNGs, or have a
+// 256-colour palette. Every other image needs a 256-colour palette.
+//
+// This is how the 24-bit ones are converted. Dithering suits gradients and
 // texture, but its dots stand out on flat surfaces, so levels can have their own
 // settings here. A higher contrast penalty means less dithering and so less grain,
 // but less accurate colours. At 1 there's next to no dithering left, but colours

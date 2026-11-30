@@ -2,8 +2,9 @@ SECTION PAGE_28_POSTISR
 
 GLOBAL _copperDmaResident
 
-; Every transfer here is programmed for the zxnDDMA of core 3.03.00 (the Makefile
-; stamps that requirement into the NEX header, so the loader refuses older cores).
+; Every transfer here is programmed for the zxnDDMA, which needs core 3.03.00 or
+; later. The minimum the Makefile stamps into the NEX header is newer than that
+; (see NEX_CORE_VERSION), so the loader refuses any core without it.
 ; Reference: docs/zxnDDMA/zxnddma.gde in the tbblue repository.
 ;
 ; Things to know before adding to this file:

@@ -10,6 +10,10 @@
 // (28MHz / 16 / 109), so anything else will be a little off: 16000Hz plays 0.34%
 // fast. A partial sector (512 bytes) at the end is ignored.
 //
+// Nothing processes them: the files in the music folder are used exactly as they
+// are. To export one from Audacity, choose "Other uncompressed files", with a "RAW
+// (header-less)" header, "Unsigned 8-bit PCM" encoding, in mono, and at 16000Hz.
+//
 // They have to end with at least 0.7 seconds of silence. When a track loops, the OS
 // call that reopens it holds up the audio, and that happens when the last sector
 // has been *read*. What's being heard then is up to the 9472 bytes of the buffers
@@ -25,8 +29,9 @@
 #define MUSIC_DEBUG 0
 
 // The map of where a track is on the card has one entry per fragment, and a track
-// with more than this many can't be played. Files have to be under 32MB, about 34
-// minutes, so that their sectors can be counted in a word.
+// with more than this many can't be played, so if one's there but doesn't play,
+// try running .defrag on it. Files have to be under 32MB, about 34 minutes, so
+// that their sectors can be counted in a word.
 #define MUSIC_MAX_FRAGMENTS 48
 
 struct MusicTrack {

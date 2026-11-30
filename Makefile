@@ -110,11 +110,15 @@ all: OperationJeff
 makedir:
 	mkdir -p build
 
-# The DMA code (src/dma-ro.asm) needs the zxnDDMA of core 3.03.00. appmake has no
-# option for the NEX header's "required core version" (bytes 135-137: major,
-# minor, sub-minor) and writes 3.02.00 there, so patch it after linking. The NEX
-# loader then refuses to start the game on an older core, rather than letting the
-# DMA misread the new commands' operands as register writes.
+# The oldest core the game will start on. The DMA code (src/dma-ro.asm) needs the
+# zxnDDMA of core 3.03.00, but 3.03.03 also made 28MHz operation faster. The game
+# could run slower on anything older without anyone realising why, so that's the
+# minimum.
+#
+# appmake has no option for the NEX header's "required core version" (bytes
+# 135-137: major, minor, sub-minor) and writes 3.02.00 there, so patch it after
+# linking. The NEX loader then refuses to start the game on an older core. One
+# without the zxnDDMA would misread the new commands' operands as register writes.
 NEX_CORE_VERSION=\003\003\003
 
 OperationJeff: makedir $(OBJECTS)

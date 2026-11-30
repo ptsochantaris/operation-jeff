@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1790" height="1018" viewBox="0 0 1790 1018">
+  <title>Operation Jeff Z80N Memory Mappings</title>
+  <style>
+    rect { stroke: #000; stroke-width: 2; }
+    text { font: 25px "Helvetica Neue", Helvetica, Arial, sans-serif; text-anchor: middle; fill: #000; }
+    .title { font-size: 30px; }
+    .bold { font-weight: bold; }
+    .page { font-size: 22px; fill: #666; }
+    .faint { fill: #bbb; }
+  </style>
+  <rect width="1790" height="1018" fill="#fff" style="stroke: none"/>
+  <text x="895" y="42" class="title">Operation Jeff Z80N Memory Mappings</text>
+
+  <!-- Headings -->
+  <rect x="140" y="64" width="226" height="102" fill="#d5d5d5"/>
+  <rect x="366" y="64" width="444" height="102" fill="#d5d5d5"/>
+  <rect x="810" y="64" width="960" height="102" fill="#d5d5d5"/>
+  <text x="253" y="100" class="bold">Addresses</text>
+  <text x="588" y="100" class="bold">Usual Configuration</text>
+  <text x="1290" y="100" class="bold">Temporary Configurations</text>
+  <text x="196" y="149">Start</text>
+  <text x="309" y="149">End</text>
+  <text x="503" y="149">Read</text>
+  <text x="725" y="149">Write</text>
+  <text x="1040" y="149">Asset Loading</text>
+  <text x="1415" y="149">Buffers</text>
+  <text x="1665" y="149">Misc</text>
+
+  <!-- MMU slots and addresses -->
+  <rect x="20" y="166" width="120" height="110" fill="#d5d5d5"/>
+  <text x="80" y="230" class="bold">MMU0</text>
+  <rect x="140" y="166" width="112" height="110" fill="#fff"/>
+  <text x="196" y="230">$0000</text>
+  <rect x="252" y="166" width="114" height="110" fill="#fff"/>
+  <text x="309" y="230">$1FFF</text>
+  <rect x="20" y="276" width="120" height="84" fill="#d5d5d5"/>
+  <text x="80" y="327" class="bold">MMU1</text>
+  <rect x="140" y="276" width="112" height="84" fill="#fff"/>
+  <text x="196" y="327">$2000</text>
+  <rect x="252" y="276" width="114" height="84" fill="#fff"/>
+  <text x="309" y="327">$3FFF</text>
+  <rect x="20" y="360" width="120" height="114" fill="#d5d5d5"/>
+  <text x="80" y="426" class="bold">MMU2</text>
+  <rect x="140" y="360" width="112" height="114" fill="#fff"/>
+  <text x="196" y="426">$4000</text>
+  <rect x="252" y="360" width="114" height="114" fill="#fff"/>
+  <text x="309" y="426">$5FFF</text>
+  <rect x="20" y="474" width="120" height="196" fill="#d5d5d5"/>
+  <text x="80" y="581" class="bold">MMU3</text>
+  <rect x="140" y="474" width="112" height="196" fill="#fff"/>
+  <text x="196" y="581">$6000</text>
+  <rect x="252" y="474" width="114" height="196" fill="#fff"/>
+  <text x="309" y="581">$7FFF</text>
+  <rect x="20" y="670" width="120" height="66" fill="#d5d5d5"/>
+  <text x="80" y="712" class="bold">MMU4</text>
+  <rect x="140" y="670" width="112" height="66" fill="#fff"/>
+  <text x="196" y="712">$8000</text>
+  <rect x="252" y="670" width="114" height="66" fill="#fff"/>
+  <text x="309" y="712" class="faint">$9FFF</text>
+  <rect x="20" y="736" width="120" height="66" fill="#d5d5d5"/>
+  <text x="80" y="778" class="bold">MMU5</text>
+  <rect x="140" y="736" width="112" height="66" fill="#fff"/>
+  <text x="196" y="778" class="faint">$A000</text>
+  <rect x="252" y="736" width="114" height="66" fill="#fff"/>
+  <text x="309" y="778" class="faint">$BFFF</text>
+  <rect x="20" y="802" width="120" height="66" fill="#d5d5d5"/>
+  <text x="80" y="844" class="bold">MMU6</text>
+  <rect x="140" y="802" width="112" height="66" fill="#fff"/>
+  <text x="196" y="844" class="faint">$C000</text>
+  <rect x="252" y="802" width="114" height="66" fill="#fff"/>
+  <text x="309" y="844" class="faint">$DFFF</text>
+  <rect x="20" y="868" width="120" height="130" fill="#d5d5d5"/>
+  <text x="80" y="942" class="bold">MMU7</text>
+  <rect x="140" y="868" width="112" height="130" fill="#fff"/>
+  <text x="196" y="942" class="faint">$E000</text>
+  <rect x="252" y="868" width="114" height="130" fill="#fff"/>
+  <text x="309" y="942">$FFFF</text>
+
+  <!-- Usual configuration -->
+  <rect x="366" y="166" width="274" height="110" fill="#fff"/>
+  <text x="503" y="200">Interrupt vectors,</text>
+  <text x="503" y="230">code &amp; constants</text>
+  <text x="503" y="260" class="page">page 28</text>
+  <rect x="366" y="276" width="274" height="198" fill="#fff"/>
+  <text x="503" y="369">Sound effect samples</text>
+  <text x="503" y="399" class="page">while one is playing</text>
+  <rect x="640" y="166" width="170" height="194" fill="#fff"/>
+  <text x="725" y="242">Layer 2</text>
+  <text x="725" y="272">(write-only)</text>
+  <text x="725" y="302" class="page">pages 18-27</text>
+  <rect x="640" y="360" width="170" height="114" fill="#d5d5d5"/>
+  <rect x="366" y="474" width="444" height="196" fill="#fff"/>
+  <text x="588" y="566">ULA</text>
+  <text x="588" y="596" class="page">page 10</text>
+  <rect x="366" y="670" width="444" height="220" fill="#fff"/>
+  <text x="588" y="774">Executable code,</text>
+  <text x="588" y="804">variables &amp; buffers</text>
+  <rect x="366" y="890" width="444" height="54" fill="#fff"/>
+  <text x="588" y="926">Stack, down from $FB00</text>
+  <rect x="366" y="944" width="444" height="54" fill="#fff"/>
+  <text x="588" y="980">Music ring, $FB00-$FFFF</text>
+
+  <!-- Temporary: asset loading -->
+  <rect x="810" y="166" width="460" height="110" fill="#d5d5d5"/>
+  <rect x="810" y="276" width="460" height="84" fill="#fff"/>
+  <text x="1040" y="312">Compressed screens, sprites</text>
+  <text x="1040" y="342">&amp; heightmaps</text>
+  <rect x="810" y="360" width="260" height="114" fill="#fff"/>
+  <text x="940" y="396">Unpacked screens</text>
+  <text x="940" y="426" class="page">Layer 2 pages 18-27</text>
+  <text x="940" y="456" class="page">or prefetch 214-223</text>
+  <rect x="1070" y="360" width="200" height="114" fill="#fff"/>
+  <text x="1170" y="396">Unpacked</text>
+  <text x="1170" y="426">sprites</text>
+  <text x="1170" y="456" class="page">page 211</text>
+  <rect x="810" y="474" width="460" height="196" fill="#fff"/>
+  <text x="1040" y="551">Palettes, compressed</text>
+  <text x="1040" y="581">and unpacked</text>
+  <text x="1040" y="611" class="page">page 213</text>
+
+  <!-- Temporary: buffers -->
+  <rect x="1270" y="166" width="290" height="308" fill="#d5d5d5"/>
+  <rect x="1270" y="474" width="290" height="84" fill="#fff"/>
+  <text x="1415" y="510">Music read-ahead</text>
+  <text x="1415" y="540" class="page">page 212</text>
+  <rect x="1270" y="558" width="290" height="112" fill="#fff"/>
+  <text x="1415" y="593">Copper, music maps</text>
+  <text x="1415" y="623">&amp; save file</text>
+  <text x="1415" y="653" class="page">page 213</text>
+
+  <!-- Temporary: misc -->
+  <rect x="1560" y="166" width="210" height="194" fill="#fff"/>
+  <text x="1665" y="242">ROM3 (vanilla</text>
+  <text x="1665" y="272">48K ROM) for</text>
+  <text x="1665" y="302">esxDOS API</text>
+  <rect x="1560" y="360" width="210" height="114" fill="#d5d5d5"/>
+  <rect x="1560" y="474" width="210" height="196" fill="#fff"/>
+  <text x="1665" y="566">Tilemap</text>
+  <text x="1665" y="596" class="page">page 11</text>
+
+  <!-- Nothing else is ever paged in here -->
+  <rect x="810" y="670" width="960" height="328" fill="#d5d5d5"/>
+</svg>

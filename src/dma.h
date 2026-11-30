@@ -3,9 +3,10 @@
 
 #include "types.h"
 
-// All of these program the zxnDDMA of core 3.03.00, which the NEX header
-// requires. Read the notes at the top of dma-ro.asm before adding a transfer -
-// in particular the one about hardware IM2 holding the DMA back.
+// All of these program the zxnDDMA, which every core that the NEX header allows
+// has (see NEX_CORE_VERSION in the Makefile). Read the notes at the top of
+// dma-ro.asm before adding a transfer - in particular the one about hardware IM2
+// holding the DMA back.
 //
 // "Page" always means an 8K page. Physical transfers can't reach banks 5 and 7
 // (the ULA screen and the tilemap live in bank 5): use the MMU-addressed ones.
