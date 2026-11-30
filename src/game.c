@@ -150,11 +150,21 @@ void gameLoop(byte startLevel) __z88dk_fastcall {
   nextLevel(1);
 
   byte loopCount = 0;
+  byte sixtyHzUpdates = 0;
   byte pause = 0;
 
   while(1) {
     do {
       waitOne();
+
+      // Everything below moves once an update, so at 60Hz sit out every sixth frame
+      // to run at the same speed as at 50Hz. The cursor and music don't stop for it,
+      // and the interrupt keeps any clicks. The rate can change at any time, so
+      // it's read every time.
+      if((ZXN_READ_REG(REG_PERIPHERAL_1) & RP1_RATE_60) && ++sixtyHzUpdates == 5) {
+        sixtyHzUpdates = 0;
+        waitOne();
+      }
 
       ++currentStats.frames;
 
