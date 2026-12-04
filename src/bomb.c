@@ -1,8 +1,21 @@
 #include "base.h"
 
-#define BOMB_FIRST 25
-#define BOMB_LAST 29
-#define BOMB_LAUNCHED 41
+#define BOMB_LAUNCHED 49
+#define BOMB_TICKS 16 // frames of ticking before a fired bomb explodes
+
+// A ticking bomb swings through these one way, then back mirrored, and round again.
+// Mirroring saves drawing the other half of the swing. There's one entry for each
+// frame of the countdown, in order, so picking one needs no division.
+#define TICK_A 52
+#define TICK_B 53
+#define TICK_C 54
+#define MIRRORED 0x80
+static const byte bombTicking[BOMB_TICKS] = {
+    TICK_A           , TICK_B           , TICK_C           , TICK_B           , TICK_A,
+    TICK_A | MIRRORED, TICK_B | MIRRORED, TICK_C | MIRRORED, TICK_B | MIRRORED, TICK_A | MIRRORED,
+    TICK_A           , TICK_B           , TICK_C           , TICK_B           , TICK_A,
+    TICK_A | MIRRORED
+};
 
 struct bomb* explodingBombs[bombCount];
 byte explodingBombCount = 0;
@@ -26,6 +39,7 @@ static struct bomb *nextIdleBomb(void) {
 static void retireBomb(struct bomb *b) __z88dk_fastcall {
     hideSprite(b->sprite.index);
     b->sprite.scaleUp = 0;
+    b->sprite.horizontalMirror = 0;
     b->state = BOMB_STATE_NONE;
     b->outcome = BOMB_OUTCOME_NONE;
     idleBombs[idleBombCount++] = b;
@@ -89,7 +103,7 @@ static void fireIfPossible(void) __z88dk_fastcall {
     b->sprite.pos.x = mouseX;
     b->sprite.pos.y = 255;
     b->state = BOMB_STATE_TICKING;
-    b->sprite.pattern = BOMB_FIRST;
+    b->sprite.pattern = BOMB_LAUNCHED;
 
     if(currentStats.extraRangeBombs > 0) {
         --currentStats.extraRangeBombs;
@@ -106,6 +120,7 @@ void resetAllBombs(void) __z88dk_fastcall {
 static void startBombExplosion(struct bomb *restrict b) __z88dk_fastcall {
     b->state = BOMB_STATE_EXPLODING;
     b->sprite.pattern = BOMB_EXPLOSION_FIRST;
+    b->sprite.horizontalMirror = 0;
     b->sprite.scaleUp = currentStats.extraRangeBombs;
     explodingBombs[explodingBombCount++] = b;
 }
@@ -148,13 +163,13 @@ void updateBombs(void) __z88dk_fastcall {
                     b->sprite.pos.y += (b->target.y - b->sprite.pos.y) >> 2;
 
                     byte countdown = --(b->countdown);
-                    if(countdown < 17) {
+                    if(countdown <= BOMB_TICKS) {
                         if(countdown == 0) {
                             startBombExplosion(b);
-                        } else {    
-                            if(++(b->sprite.pattern) > BOMB_LAST) {
-                                b->sprite.pattern = BOMB_FIRST;
-                            }
+                        } else {
+                            byte frame = bombTicking[BOMB_TICKS - countdown];
+                            b->sprite.pattern = frame & ~MIRRORED;
+                            b->sprite.horizontalMirror = frame >> 7;
                         }
                     } else {
                         b->sprite.pattern = BOMB_LAUNCHED;

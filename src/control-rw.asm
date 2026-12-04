@@ -31,7 +31,7 @@ _mouseY: DW 127 ; pos(coord.y)
          DW 0   ; pos(coord.z)
          DB 0   ; scaleUp
          DB 0   ; horizontalMirror
-         DB 9   ; pattern
+         DB 33  ; pattern
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 

@@ -340,14 +340,14 @@ BINARY "resources/levelH_3.nxi.zx0"
 SECTION PAGE_80
 BINARY "resources/levelB_3.nxi.zx0"
 BINARY "resources/levelK_7.nxi.zx0"
-BINARY "resources/levelH_2.nxi.zx0"
+BINARY "resources/spritesM_0.spr.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_81
 BINARY "resources/levelCompleteH_0.nxi.zx0"
 BINARY "resources/levelM_7.nxi.zx0"
-BINARY "resources/spritesM_0.spr.zx0"
+BINARY "resources/spritesF_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -361,7 +361,7 @@ BINARY "resources/heightmapG.hm.zx0"
 SECTION PAGE_83
 BINARY "resources/levelB_6.nxi.zx0"
 BINARY "resources/levelK_6.nxi.zx0"
-BINARY "resources/spritesK_1.spr.zx0"
+BINARY "resources/heightmapF.hm.zx0"
 
 ;-------------------------------------------------     
 
@@ -389,21 +389,21 @@ BINARY "resources/spritesM_1.spr.zx0"
 SECTION PAGE_87
 BINARY "resources/levelD_4.nxi.zx0"
 BINARY "resources/levelD_5.nxi.zx0"
-BINARY "resources/spritesJ_1.spr.zx0"
+BINARY "resources/spritesG_1.spr.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_88
 BINARY "resources/levelD_7.nxi.zx0"
 BINARY "resources/levelE_3.nxi.zx0"
-BINARY "resources/spritesG_1.spr.zx0"
+BINARY "resources/spritesL_1.spr.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_89
 BINARY "resources/levelG_2.nxi.zx0"
 BINARY "resources/levelG_8.nxi.zx0"
-BINARY "resources/spritesL_1.spr.zx0"
+BINARY "resources/spritesA_1.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -800,6 +800,7 @@ SECTION PAGE_144
 BINARY "resources/levelCompleteD_4.nxi.zx0"
 BINARY "resources/levelCompleteF_2.nxi.zx0"
 BINARY "resources/levelCompleteJ_3.nxi.zx0"
+BINARY "resources/levelH_2.nxi.zx0"
 
 ;-------------------------------------------------     
 
@@ -807,6 +808,7 @@ SECTION PAGE_145
 BINARY "resources/levelCompleteO_4.nxi.zx0"
 BINARY "resources/levelCompleteB_3.nxi.zx0"
 BINARY "resources/levelCompleteC_3.nxi.zx0"
+BINARY "resources/spritesK_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -814,6 +816,7 @@ SECTION PAGE_146
 BINARY "resources/levelCompleteC_5.nxi.zx0"
 BINARY "resources/levelCompleteQ_3.nxi.zx0"
 BINARY "resources/levelCompleteL_7.nxi.zx0"
+BINARY "resources/spritesA_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -821,6 +824,7 @@ SECTION PAGE_147
 BINARY "resources/levelC_0.nxi.zx0"
 BINARY "resources/levelCompleteL_5.nxi.zx0"
 BINARY "resources/levelCompleteM_5.nxi.zx0"
+BINARY "resources/spritesG_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -828,7 +832,7 @@ SECTION PAGE_148
 BINARY "resources/levelCompleteG_5.nxi.zx0"
 BINARY "resources/levelCompleteA_2.nxi.zx0"
 BINARY "resources/levelCompleteO_2.nxi.zx0"
-BINARY "resources/spritesF_0.spr.zx0"
+BINARY "resources/spritesJ_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -836,7 +840,7 @@ SECTION PAGE_149
 BINARY "resources/levelCompleteF_3.nxi.zx0"
 BINARY "resources/levelCompleteI_2.nxi.zx0"
 BINARY "resources/levelCompleteM_3.nxi.zx0"
-BINARY "resources/spritesA_0.spr.zx0"
+BINARY "resources/spritesD_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -852,7 +856,7 @@ SECTION PAGE_151
 BINARY "resources/levelCompleteD_2.nxi.zx0"
 BINARY "resources/levelCompleteA_4.nxi.zx0"
 BINARY "resources/levelCompleteP_3.nxi.zx0"
-BINARY "resources/heightmapF.hm.zx0"
+BINARY "resources/spritesI_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -860,7 +864,7 @@ SECTION PAGE_152
 BINARY "resources/levelQ_1.nxi.zx0"
 BINARY "resources/levelCompleteP_5.nxi.zx0"
 BINARY "resources/levelCompleteJ_5.nxi.zx0"
-BINARY "resources/spritesA_1.spr.zx0"
+BINARY "resources/spritesC_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -868,7 +872,7 @@ SECTION PAGE_153
 BINARY "resources/levelCompleteF_5.nxi.zx0"
 BINARY "resources/levelCompleteA_3.nxi.zx0"
 BINARY "resources/levelCompleteN_5.nxi.zx0"
-BINARY "resources/spritesI_1.spr.zx0"
+BINARY "resources/spritesMenu_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -876,7 +880,7 @@ SECTION PAGE_154
 BINARY "resources/levelCompleteI_3.nxi.zx0"
 BINARY "resources/levelCompleteI_5.nxi.zx0"
 BINARY "resources/levelCompleteK_3.nxi.zx0"
-BINARY "resources/spritesQ_1.spr.zx0"
+BINARY "resources/spritesN_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -884,7 +888,7 @@ SECTION PAGE_155
 BINARY "resources/levelCompleteA_5.nxi.zx0"
 BINARY "resources/levelCompleteK_5.nxi.zx0"
 BINARY "resources/levelCompleteN_3.nxi.zx0"
-BINARY "resources/spritesD_1.spr.zx0"
+BINARY "resources/spritesP_0.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -892,7 +896,7 @@ SECTION PAGE_156
 BINARY "resources/levelCompleteO_5.nxi.zx0"
 BINARY "resources/levelQ_2.nxi.zx0"
 BINARY "resources/levelCompleteJ_6.nxi.zx0"
-BINARY "resources/spritesO_1.spr.zx0"
+BINARY "resources/spritesI_1.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -900,7 +904,7 @@ SECTION PAGE_157
 BINARY "resources/levelCompleteL_3.nxi.zx0"
 BINARY "resources/levelCompleteO_3.nxi.zx0"
 BINARY "resources/levelCompleteD_5.nxi.zx0"
-BINARY "resources/spritesB_1.spr.zx0"
+BINARY "resources/spritesD_1.spr.zx0"
 
 ;-------------------------------------------------     
 
@@ -997,35 +1001,31 @@ SECTION PAGE_169
 BINARY "resources/heightmapD.hm.zx0"
 BINARY "resources/gameOver_4.nxi.zx0"
 BINARY "resources/levelP_0.nxi.zx0"
+BINARY "resources/spritesB_1.spr.zx0"
 BINARY "resources/spritesH_1.spr.zx0"
-BINARY "resources/spritesP_1.spr.zx0"
 BINARY "resources/spritesE_1.spr.zx0"
 BINARY "resources/spritesN_1.spr.zx0"
-BINARY "resources/spritesC_1.spr.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_170
+BINARY "resources/spritesC_1.spr.zx0"
 BINARY "resources/spritesMenu_1.spr.zx0"
+BINARY "resources/spritesK_1.spr.zx0"
+BINARY "resources/spritesJ_1.spr.zx0"
+BINARY "resources/spritesQ_1.spr.zx0"
+BINARY "resources/spritesO_1.spr.zx0"
+BINARY "resources/spritesP_1.spr.zx0"
 BINARY "resources/spritesL_0.spr.zx0"
-BINARY "resources/spritesG_0.spr.zx0"
-BINARY "resources/spritesB_0.spr.zx0"
-BINARY "resources/spritesD_0.spr.zx0"
-BINARY "resources/spritesI_0.spr.zx0"
-BINARY "resources/spritesC_0.spr.zx0"
-BINARY "resources/spritesMenu_0.spr.zx0"
-BINARY "resources/spritesN_0.spr.zx0"
-BINARY "resources/spritesE_0.spr.zx0"
+BINARY "resources/spritesO_0.spr.zx0"
 
 ;-------------------------------------------------     
 
 SECTION PAGE_171
+BINARY "resources/spritesE_0.spr.zx0"
 BINARY "resources/spritesH_0.spr.zx0"
-BINARY "resources/spritesK_0.spr.zx0"
-BINARY "resources/spritesJ_0.spr.zx0"
-BINARY "resources/spritesO_0.spr.zx0"
 BINARY "resources/spritesQ_0.spr.zx0"
-BINARY "resources/spritesP_0.spr.zx0"
+BINARY "resources/spritesB_0.spr.zx0"
 
 ;------------------------------------------------- font variants (see _print in dma-ro.asm)
 
