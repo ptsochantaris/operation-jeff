@@ -1,16 +1,21 @@
 #include "base.h"
 
 #define BOMB_LAUNCHED 49
-#define BOMB_TICKS 16 // frames of ticking before a fired bomb explodes
+#define BOMB_LANDING 2 // frames of the bolt landing, at the end of its flight
+#define BOMB_TICKS 16  // frames of ticking before a fired bomb explodes
+#define BOMB_ANIMATED (BOMB_LANDING + BOMB_TICKS)
 
-// A ticking bomb swings through these one way, then back mirrored, and round again.
-// Mirroring saves drawing the other half of the swing. There's one entry for each
-// frame of the countdown, in order, so picking one needs no division.
+// The last frames of a bomb's countdown, in order, so picking one needs no division.
+// The bolt lands, and then the bomb swings through its ticking frames one way, back
+// again mirrored, and round again. Mirroring saves drawing the other half of the swing.
+#define LAND_A 50
+#define LAND_B 51
 #define TICK_A 52
 #define TICK_B 53
 #define TICK_C 54
 #define MIRRORED 0x80
-static const byte bombTicking[BOMB_TICKS] = {
+static const byte bombFrames[BOMB_ANIMATED] = {
+    LAND_A           , LAND_B,
     TICK_A           , TICK_B           , TICK_C           , TICK_B           , TICK_A,
     TICK_A | MIRRORED, TICK_B | MIRRORED, TICK_C | MIRRORED, TICK_B | MIRRORED, TICK_A | MIRRORED,
     TICK_A           , TICK_B           , TICK_C           , TICK_B           , TICK_A,
@@ -163,11 +168,11 @@ void updateBombs(void) __z88dk_fastcall {
                     b->sprite.pos.y += (b->target.y - b->sprite.pos.y) >> 2;
 
                     byte countdown = --(b->countdown);
-                    if(countdown <= BOMB_TICKS) {
+                    if(countdown <= BOMB_ANIMATED) {
                         if(countdown == 0) {
                             startBombExplosion(b);
                         } else {
-                            byte frame = bombTicking[BOMB_TICKS - countdown];
+                            byte frame = bombFrames[BOMB_ANIMATED - countdown];
                             b->sprite.pattern = frame & ~MIRRORED;
                             b->sprite.horizontalMirror = frame >> 7;
                         }
