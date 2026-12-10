@@ -12,7 +12,8 @@
 //
 // Nothing processes them: the files in the music folder are used exactly as they
 // are. To export one from Audacity, choose "Other uncompressed files", with a "RAW
-// (header-less)" header, "Unsigned 8-bit PCM" encoding, in mono, and at 16000Hz.
+// (header-less)" header, "Unsigned 8-bit PCM" encoding, in mono, and at 16055Hz, which
+// has to be typed into the project rate as it isn't on the list.
 //
 // They have to end with at least 0.7 seconds of silence. When a track loops, the OS
 // call that reopens it holds up the audio, and that happens when the last sector
